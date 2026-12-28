@@ -3,6 +3,7 @@ const fs=require('fs'),d=process.argv[2];
 let h=fs.readFileSync(__dirname+'/app.html','utf8');
 h=h.replace('/*LEAFLET_CSS*/',()=>fs.readFileSync(d+'/leaflet.css','utf8').replace(/url\(images[^)]*\)/g,'none'));
 h=h.replace('/*LEAFLET_JS*/',()=>fs.readFileSync(d+'/leaflet.js','utf8').replace(/\/\/# sourceMappingURL.*/,''));
+h=h.replace('/*NOWCAST*/',()=>fs.readFileSync(__dirname+'/nowcast.js','utf8'));
 h=h.replace('/*GEO*/',()=>fs.readFileSync(__dirname+'/geo.json','utf8'));
 fs.writeFileSync(__dirname+'/../weather.html',h);
 
