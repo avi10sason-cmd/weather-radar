@@ -684,6 +684,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #stage{position:relative;height:100vh;height:100dvh;overflow:hidden}
 #map{position:absolute;inset:0;background:#c9e1ee}
 #map canvas.fx{position:absolute;top:0;left:0;pointer-events:none}
+.maplibregl-canvas{position:absolute;top:0;left:0}
 .pix canvas{image-rendering:pixelated}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{background:#ffffffb0!important;color:var(--soft)!important;font-size:10px}
@@ -694,7 +695,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .pin::before{content:'';position:absolute;inset:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:radial-gradient(circle,#fff 0 24%,var(--blue) 28%);border:2px solid #fff;box-shadow:-1px 1px 5px #0006}
 #stage>:not(#map){position:absolute;z-index:900}
 .col button,#card,#pill,#layers,#legend,#search,#about,#time .round,#full{background:#fffffff2;box-shadow:0 2px 8px #1d3a5040}
-.col{top:12px;display:grid;gap:12px}.left{left:12px}.right{right:12px}
+.col{top:12px;display:grid;gap:12px}.left{left:12px}.zoom{left:12px;top:194px}.right{right:12px}
 .col button,#full{width:46px;height:46px;border-radius:9px;display:grid;place-items:center}
 button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
 button svg .solid{fill:currentColor;stroke:none}
@@ -738,6 +739,7 @@ button svg .solid{fill:currentColor;stroke:none}
 #side{position:relative;height:100vh;height:100dvh;overflow-y:auto;padding:0 20px 28px}
 #full{position:absolute;top:14px;left:14px;z-index:5}
 body.full{grid-template-columns:minmax(0,1fr)}body.full #side{display:none}
+@media(max-width:760px),(max-height:680px){.zoom{display:none}}
 @media(max-width:760px){body{display:block}#side{position:fixed;inset:0;z-index:2000;background:var(--page)}}
 @media(prefers-reduced-motion:reduce){.pix{transition:none}}
 @media(max-width:430px){#card{padding:5px 14px}#card span{font-size:14px}#card b{font-size:16px}#soon{padding:5px 10px;font-size:14px;line-height:1.3}#bars{height:16px;margin-top:3px}
@@ -781,11 +783,12 @@ h2{font-size:17px;margin:22px 0 8px}
 <div class="col left"><button id="find" aria-label="חיפוש עיר" title="חיפוש עיר"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg></button>
 <button id="here" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l8 2.500 2.500 8z" class="solid"/></svg></button>
 <button id="home" aria-label="חזרה למפת ישראל" title="חזרה למפת ישראל"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.500L12 3l10 9.500h-3V21h-5v-6h-4v6H5v-8.500z" class="solid"/></svg></button></div>
+<div class="col zoom"><button id="zin" aria-label="הגדלה" title="הגדלה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><button id="zout" aria-label="הקטנה" title="הקטנה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button></div>
 <div class="col right"><button id="open" aria-label="תחזית מלאה" title="תחזית מלאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.500h18M3 12h18M3 18.500h18"/></svg></button>
 <button id="chip" title="תחזית מלאה"><span id="oicon"></span><b id="otemp">–</b></button>
 <button id="info" class="round" aria-label="מידע" title="מידע" aria-expanded="false">i</button></div>
 <form id="search" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="חיפוש עיר" aria-label="חיפוש עיר"><button type="button" id="qx" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="found" hidden></div></form>
-<div id="about" hidden><p>לחיצה על המפה מציגה תחזית לאותה נקודה.</p><p>צבעי המכ"ם מראים את עוצמת הגשם במ"מ לשעה, בחישוב מקורב. ההתראה על גשם בשעה הקרובה היא הערכה לפי תנועת הגשם במכ"ם, והיא טועה לפעמים, בעיקר בממטרים. העננים, הרוח והטמפרטורה מגיעים ממודל תחזית.</p><p>מכ"ם: <a href="https://www.rainviewer.com/">RainViewer</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a>. מפה: <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p></div>
+<div id="about" hidden><p>לחיצה על המפה מציגה תחזית לאותה נקודה.</p><p>צבעי המכ"ם מראים את עוצמת הגשם במ"מ לשעה, בחישוב מקורב. ההתראה על גשם בשעה הקרובה היא הערכה לפי תנועת הגשם במכ"ם, והיא טועה לפעמים, בעיקר בממטרים. העננים, הרוח והטמפרטורה מגיעים ממודל תחזית.</p><p>מכ"ם: <a href="https://www.rainviewer.com/">RainViewer</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a>. מפה: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, <a href="https://openfreemap.org">OpenFreeMap</a>.</p></div>
 <div id="legend" aria-label="מקרא"></div>
 <div id="pick"><div id="layers" role="group" aria-label="שכבת מפה" hidden></div><button id="pill" aria-expanded="false"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
 <div id="time" dir="ltr"><button id="again" class="round" aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/></svg></button><button id="play" class="round" aria-label="הפעלה"></button>
@@ -837,6 +840,41 @@ function nowcast(ws){
  for(let m=0;m<=NOW_SPAN+15;m+=NOW_STEP)at.push(mv.ok||!m?ahead(w,mv.ok?mv:{dx:0,dy:0},m):null);
  return{...mv,at};
 }
+</script>
+<script>// Street map style in the app's colours, for OpenFreeMap vector tiles (OpenMapTiles schema)
+const streetStyle=()=>{
+ const name=['coalesce',['get','name:he'],['get','name']],by=(...s)=>['interpolate',['linear'],['zoom'],...s],wide=(...s)=>['interpolate',['exponential',1.5],['zoom'],...s];
+ const cls=(...c)=>['match',['get','class'],c,true,false],src=(id,type,layer,o)=>({id,type,source:'o','source-layer':layer,...o});
+ const text=(size,o)=>({'text-field':name,'text-font':['Noto Sans Regular'],'text-size':size,...o}),halo=(c,w=1.6)=>({'text-color':c,'text-halo-color':'#fff','text-halo-width':w});
+ const road=(id,classes,min,color,edge,w)=>[
+  src(id+'-edge','line','transportation',{minzoom:Math.max(min,12),filter:cls(...classes),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':edge,'line-width':wide(...w.map((v,i)=>i%2?v+1.8:v))}}),
+  src(id,'line','transportation',{minzoom:min,filter:cls(...classes),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':wide(...w)}})];
+ const minor=road('minor',['minor','service'],12,'#ffffff','#ddd5c8',[12,.6,14,2.4,16,8,18,24]),third=road('third',['tertiary'],10,'#ffffff','#d9cfbf',[10,.8,14,4,16,11,18,30]),
+  main=road('main',['primary','secondary'],7,'#fbe3a6','#e8c987',[7,.8,11,2,14,5.5,16,14,18,36]),fast=road('fast',['motorway','trunk'],5,'#f8cf7c','#e3ad4e',[5,.8,10,2.6,14,7,16,17,18,42]);
+ return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+  {id:'bg',type:'background',paint:{'background-color':'#f8f5ef'}},
+  src('built','fill','landuse',{filter:cls('residential','suburb','neighbourhood','commercial','industrial','retail'),paint:{'fill-color':'#f0ebe0'}}),
+  src('green','fill','landcover',{filter:cls('wood','grass'),paint:{'fill-color':'#dcebcd','fill-opacity':.8}}),
+  src('park','fill','park',{paint:{'fill-color':'#d6e9c6','fill-opacity':.45}}),
+  src('place-use','fill','landuse',{minzoom:12,filter:cls('school','hospital','university','stadium','cemetery'),paint:{'fill-color':'#ece4ee'}}),
+  src('water','fill','water',{paint:{'fill-color':'#c9e1ee'}}),
+  src('river','line','waterway',{minzoom:9,paint:{'line-color':'#b4d5e6','line-width':by(9,.6,16,3)}}),
+  src('runway','line','aeroway',{minzoom:10,paint:{'line-color':'#dcdde2','line-width':by(10,1,16,24)}}),
+  src('building','fill','building',{minzoom:14,paint:{'fill-color':'#e5ddcf','fill-outline-color':'#d3c8b5','fill-opacity':by(14,.3,15,1)}}),
+  src('path','line','transportation',{minzoom:14,filter:cls('path','track'),paint:{'line-color':'#d2c6b2','line-width':1.2,'line-dasharray':[2,1.5]}}),
+  minor[0],third[0],main[0],fast[0],minor[1],third[1],main[1],fast[1],
+  src('rail','line','transportation',{minzoom:10,filter:cls('rail','transit'),paint:{'line-color':'#b3b3bc','line-width':by(10,.6,16,2),'line-dasharray':[4,2]}}),
+  src('border','line','boundary',{filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]],paint:{'line-color':'#dfb9c4','line-width':by(6,1.4,14,3)}}),
+  src('street-name','symbol','transportation_name',{minzoom:12,filter:cls('primary','secondary','tertiary','trunk','minor','service'),layout:text(by(12,11,15,13,18,17),{'symbol-placement':'line','symbol-spacing':260}),paint:halo('#5c5346')}),
+  src('road-number','symbol','transportation_name',{minzoom:9,maxzoom:14,filter:['all',cls('motorway','trunk','primary'),['has','ref']],layout:{'text-field':['get','ref'],'text-font':['Noto Sans Bold'],'text-size':11,'symbol-placement':'line','symbol-spacing':350,'text-rotation-alignment':'viewport'},paint:halo('#96660a',2)}),
+  src('house','symbol','housenumber',{minzoom:16,layout:{'text-field':['get','housenumber'],'text-font':['Noto Sans Regular'],'text-size':11},paint:halo('#8a7e6b',1)}),
+  src('spot','symbol','poi',{minzoom:15,filter:['<=',['get','rank'],20],layout:text(12,{'text-max-width':8}),paint:halo('#6b7f5d')}),
+  src('sea','symbol','water_name',{layout:text(13,{'text-max-width':6}),paint:halo('#5b8fae',.6)}),
+  src('area','symbol','place',{minzoom:12,filter:cls('suburb','neighbourhood','quarter'),layout:text(by(12,12,16,15),{'text-max-width':8}),paint:halo('#7f93a4')}),
+  src('village','symbol','place',{minzoom:10,filter:cls('village','hamlet'),layout:text(by(10,12,15,17),{'text-max-width':8}),paint:halo('#35587c')}),
+  src('town','symbol','place',{minzoom:7,maxzoom:15,filter:cls('town'),layout:text(by(8,13,14,20),{'text-font':['Noto Sans Bold'],'text-max-width':8}),paint:halo('#35587c',2)}),
+  src('city','symbol','place',{maxzoom:14,filter:cls('city'),layout:text(by(7,15,13,25),{'text-font':['Noto Sans Bold'],'text-max-width':8,'symbol-sort-key':['get','rank']}),paint:halo('#274a6d',2)})]};
+};
 </script>
 <script>
 {
@@ -898,7 +936,7 @@ function drawScene(k,phase){
 
 /* ---------- map ---------- */
 let place=store.get('place',{name:'תל אביב',lat:32.08,lng:34.78});
-const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:11,worldCopyJump:true});
+const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18,worldCopyJump:true});
 const HOME=[[innerWidth<760?31.68:31.55,34.95],7],inHome=p=>p.lat>29&&p.lat<33.6&&p.lng>33.8&&p.lng<36;
 if(inHome(place))map.setView(...HOME);else map.setView([place.lat,place.lng],7);
 map.createPane('radar').style.zIndex=420;
@@ -909,7 +947,7 @@ area(geo.land,{color:'#dfb9c4',weight:1.6,fillColor:'#f8f5ef'});area(geo.urban,{
 const roads=L.geoJSON({type:'MultiLineString',coordinates:geo.roads},{renderer:paper,interactive:false,style:{color:'#f6cf80',weight:1.4,opacity:1}});
 area(geo.lakes,{color:'#a9cfe2',fillColor:'#c9e1ee'});
 const roadsAt=()=>map.getZoom()>5?roads.addTo(map):roads.remove();map.on('zoomend',roadsAt);roadsAt();
-map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+const earth='<a href="https://www.naturalearthdata.com/">Natural Earth</a>';map.attributionControl.addAttribution('<a href="https://www.rainviewer.com/">RainViewer</a>').addAttribution(earth);
 map.createPane('names').style.cssText='z-index:460;pointer-events:none';
 const names=L.layerGroup().addTo(map);
 function label(){
@@ -925,6 +963,28 @@ function label(){
  for(const [n,lat,lng,min] of geo.cities){if(used.length>small)break;if(min<=z&&min>4)put(n,lat,lng,'city',n.length*9+14,24)}
 }
 map.on('moveend',label);label();
+
+/* ---------- street map: loaded only when zooming in; the built-in map stays underneath if it fails ---------- */
+const STREET=9,CLOSE=10;
+map.createPane('street').style.cssText='z-index:410;pointer-events:none';
+let street=null,lib;
+const script=(own,cdn)=>new Promise((ok,no)=>{const add=(u,next)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=next;document.head.append(e)};
+ const far=()=>add(cdn,()=>no(new Error('script')));location.protocol==='file:'?far():add(own,far)});
+const loadLib=()=>lib??=(async()=>{const u='https://unpkg.com/';
+ await script('maplibre-gl.js',u+'maplibre-gl@5.24.0/dist/maplibre-gl.js');await script('leaflet-maplibre-gl.js',u+'@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');
+ maplibregl.setRTLTextPlugin(location.protocol==='file:'?u+'@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js':new URL('rtl-text.js',location.href).href,false).catch(()=>{});
+})().catch(e=>{lib=null;throw e});
+const credit='<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+async function streetAt(){
+ const z=map.getZoom();map.getPane('radar').style.opacity=z>=STREET?.75:1;map.getPane('fx').style.opacity=z>=12?.5:z>=STREET?.75:1;
+ if(z<STREET){if(street){street.remove();street=null;map.attributionControl.removeAttribution(credit);map.attributionControl.addAttribution(earth)}map.getPane('names').style.display='';return}
+ if(street)return;
+ try{await loadLib();if(street||map.getZoom()<STREET)return;
+  const mine=street=L.maplibreGL({style:streetStyle(),pane:'street',interactive:false,attributionControl:false}).addTo(map);map.attributionControl.removeAttribution(earth);map.attributionControl.addAttribution(credit);
+  mine.getMaplibreMap().once('load',()=>{if(street===mine)map.getPane('names').style.display='none'});
+ }catch{street=null;note('מפת הרחובות לא נטענה. מוצגת המפה הבסיסית.')}
+}
+map.on('zoomend',streetAt);
 const pin=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'pin',iconSize:[26,26],iconAnchor:[13,42]}),keyboard:false,interactive:false}).addTo(map);
 
 /* ---------- layers: colour scales are [value, r,g,b,alpha] ---------- */
@@ -945,11 +1005,12 @@ const colour=(st,v)=>{if(v<=st[0][0])return st[0].slice(1);for(let i=1;i<st.leng
 /* ---------- forecast grid over the visible area ---------- */
 const N=7;let grid=null,gridCall=null,gridTimer;
 const gridFits=()=>{if(!grid||Date.now()-grid.at>18e5)return false;const b=map.getBounds(),g=grid;
- return b.getSouth()>=g.s-.01&&b.getNorth()<=g.n+.01&&b.getWest()>=g.w-.01&&b.getEast()<=g.e+.01&&(b.getEast()-b.getWest())>(g.e-g.w)*.3};
+ return b.getSouth()>=g.s-.01&&b.getNorth()<=g.n+.01&&b.getWest()>=g.w-.01&&b.getEast()<=g.e+.01&&(g.e-g.w<2.6||(b.getEast()-b.getWest())>(g.e-g.w)*.3)};
 async function loadGrid(){
  if(gridFits())return;
  gridCall?.abort();const call=gridCall=new AbortController();
- const b=map.getBounds().pad(.15),g={s:Math.max(-85,b.getSouth()),n:Math.min(85,b.getNorth()),w:b.getWest(),e:b.getEast(),at:Date.now()};
+ let b=map.getBounds().pad(.15);if(b.getEast()-b.getWest()<2){const c=map.getCenter();b=L.latLngBounds([c.lat-1,c.lng-1],[c.lat+1,c.lng+1])}
+ const g={s:Math.max(-85,b.getSouth()),n:Math.min(85,b.getNorth()),w:b.getWest(),e:b.getEast(),at:Date.now()};
  const la=[],lo=[];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){la.push((g.s+(g.n-g.s)*y/(N-1)).toFixed(3));lo.push(L.Util.wrapNum(g.w+(g.e-g.w)*x/(N-1),[-180,180],true).toFixed(3))}
  try{
@@ -972,13 +1033,27 @@ let W=0,H=0,vec=null,cols=0,parts=[],raf=0;const S=8;
 const size=()=>{W=map.getSize().x;H=map.getSize().y;for(const c of fx){c.width=W;c.height=H;c.style.width=W+'px';c.style.height=H+'px'}};
 const wipe=()=>{cancelAnimationFrame(raf);for(const c of fx)c.getContext('2d').clearRect(0,0,W,H)};
 function paint(){
- wipe();for(const c of fx)L.DomUtil.setPosition(c,map.containerPointToLayerPoint([0,0]));const f=frames[pos];if(!f||f.path||!grid||!W)return;
+ wipe();for(const c of fx)L.DomUtil.setPosition(c,map.containerPointToLayerPoint([0,0]));const f=frames[pos];if(f?.path&&near1())return paintRadar(f.path);if(!f||f.path||!grid||!W)return;
  const l=layers[layer],i=f.i;cols=Math.ceil(W/S)+1;const rows=Math.ceil(H/S)+1,wind=layer==='wind';
  small.width=cols;small.height=rows;const c=small.getContext('2d'),im=c.createImageData(cols,rows);vec=wind?new Float32Array(cols*rows*2):null;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const p=map.containerPointToLatLng([x*S,y*S]),o=y*cols+x,n=at(l.key,i,p.lat,p.lng),k=l.stops?colour(l.stops,n):rainColour(n);
   im.data.set([k[0],k[1],k[2],k[3]*255],o*4);if(wind){vec[o*2]=at('u',i,p.lat,p.lng);vec[o*2+1]=-at('v',i,p.lat,p.lng)}}
  c.putImageData(im,0,0);const g=field.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(small,-S/2,-S/2,cols*S,rows*S);
  if(wind){parts=Array.from({length:Math.min(1100,W*H/550|0)},born);if(still){for(let n=0;n<40;n++)blow(false)}else raf=requestAnimationFrame(tick)}
+}
+// Past zoom 10 one radar tile would be stretched over a huge element, so draw just the visible cells (about 1 km each)
+const near1=()=>map.getZoom()>CLOSE;
+const inView=path=>{const k=2**(map.getZoom()-7),b=map.getPixelBounds(),x0=Math.floor(b.min.x/k),y0=Math.floor(b.min.y/k),x1=Math.ceil(b.max.x/k),y1=Math.ceil(b.max.y/k),list=[];
+ for(let ty=y0>>9;ty<=(y1-1)>>9;ty++)for(let tx=x0>>9;tx<=(x1-1)>>9;tx++)if(ty>=0&&ty<64)list.push([tx,ty]);return{k,b,x0,y0,x1,y1,list}};
+async function paintRadar(path){
+ const v=inView(path);
+ try{const got=await Promise.all(v.list.map(([x,y])=>tile(path,6,x&63,y)));
+  if(frames[pos]?.path!==path||!near1()||map.getPixelBounds().min.distanceTo(v.b.min)>1)return;
+  const g=field.getContext('2d');g.clearRect(0,0,W,H);
+  v.list.forEach(([tx,ty],i)=>{for(let y=Math.max(v.y0,ty*512);y<Math.min(v.y1,ty*512+512);y++)for(let x=Math.max(v.x0,tx*512);x<Math.min(v.x1,tx*512+512);x++){
+   const q=tint[got[i][(y-ty*512)*512+x-tx*512]];if(!q)continue;const X=Math.round(x*v.k-v.b.min.x),Y=Math.round(y*v.k-v.b.min.y);
+   g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fillRect(X,Y,Math.round((x+1)*v.k-v.b.min.x)-X,Math.round((y+1)*v.k-v.b.min.y)-Y)}});
+ }catch{}
 }
 const born=()=>({x:Math.random()*W,y:Math.random()*H,a:Math.random()*90|0});
 function blow(fade){const g=flow.getContext('2d');if(fade){g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.93)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
@@ -992,7 +1067,7 @@ const dbz={};const steps=(from,list)=>list.split(' ').forEach((h,i)=>dbz[parseIn
 steps(15,'88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff');
 const tint=Array.from({length:61},(_,d)=>d<7?null:rainColour((10**(d/10)/200)**(1/1.6)));
 // 512px tiles, at most zoom 6 (about 1 km per pixel). RainViewer allows 100 requests a minute, so requests queue; the frame on screen goes first.
-const decoded=new Map,queue=[],sent=[];let busy=0,hold=0,pumping;
+const solved=new Set,decoded=new Map,queue=[],sent=[];let busy=0,hold=0,pumping;
 function pump(){
  clearTimeout(pumping);const now=Date.now();while(sent.length&&now-sent[0]>61e3)sent.shift();
  while(queue.length&&busy<6&&sent.length<85&&now>=hold){
@@ -1010,9 +1085,10 @@ async function read(url){
 }
 function tile(path,z,x,y,first){
  const url=`${host}${path}/512/${z}/${x}/${y}/2/0_0.png`;
- if(!decoded.has(url)){const p=new Promise((ok,no)=>queue.push({url,path,first,ok,no}));decoded.set(url,p);p.catch(()=>decoded.delete(url));pump()}
+ if(!decoded.has(url)){const p=new Promise((ok,no)=>queue.push({url,path,first,ok,no}));decoded.set(url,p);p.then(()=>solved.add(url),()=>decoded.delete(url));pump()}
  return decoded.get(url);
 }
+const have=(path,x,y)=>{tile(path,6,x&63,y).catch(()=>{});return solved.has(`${host}${path}/512/6/${x&63}/${y}/2/0_0.png`)};
 const Radar=L.GridLayer.extend({createTile(c,done){
  const t=document.createElement('canvas');t.width=t.height=512;
  tile(this.options.path,c.z-1,c.x,c.y).then(o=>{const g=t.getContext('2d'),d=g.createImageData(512,512),a=d.data;
@@ -1021,7 +1097,7 @@ const Radar=L.GridLayer.extend({createTile(c,done){
 let fresh=Date.now(),radar=[],host='',tiles={},frames=[],pos=0,playing=0;
 async function loadRadar(){
  try{const d=await getJSON('https://api.rainviewer.com/public/weather-maps.json');host=d.host;const all=d.radar?.past||[];radar=all;
-  for(const u of decoded.keys())if(!all.some(r=>u.includes(r.path+'/')))decoded.delete(u);
+  for(const u of decoded.keys())if(!all.some(r=>u.includes(r.path+'/'))){decoded.delete(u);solved.delete(u)}
   soon();
   for(const p in tiles)if(!radar.some(r=>r.path===p)){tiles[p].remove();delete tiles[p]}
  }catch(e){note('המכ"ם לא זמין כרגע. מוצגת תחזית גשם.');wantGrid(0)}
@@ -1035,13 +1111,13 @@ function buildFrames(){
  let i=frames.findIndex(f=>f.now);if(!atNow){const j=frames.findIndex(f=>f.t>=old);if(j>=0)i=j}
  $('slide').max=Math.max(0,frames.length-1);show(Math.max(0,i));
 }
-const radarLayer=path=>tiles[path]??=new Radar({path,className:'pix',tileSize:512,maxNativeZoom:7,maxZoom:11,opacity:0,pane:'radar',keepBuffer:0,updateWhenIdle:true,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);
+const radarLayer=path=>tiles[path]??=new Radar({path,className:'pix',tileSize:512,maxNativeZoom:7,maxZoom:CLOSE,opacity:0,pane:'radar',keepBuffer:0,updateWhenIdle:true}).addTo(map);
 const clock=t=>new Date(t*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 function show(i){
  pos=i;const f=frames[i];$('slide').value=i;
  for(const p in tiles)if(p!==f?.path)tiles[p].setOpacity(0);
  if(!f){wipe();$('kind').textContent='טוען…';$('when').textContent='';return}
- if(f.path)radarLayer(f.path).setOpacity(1);
+ if(f.path&&!near1())radarLayer(f.path).setOpacity(1);
  const d=new Date(f.t*1000);$('when').textContent=d.toLocaleDateString('he-IL',{weekday:'long'})+' '+[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('/')+' '+clock(f.t);
  $('kind').textContent=f.path?(f.now?'מכ"ם גשם, מדידה אחרונה':'מכ"ם גשם'):layers[layer].f;
  $('slide').setAttribute('aria-valuetext',$('when').textContent+' '+$('kind').textContent);paint();
@@ -1055,7 +1131,7 @@ function setLayer(k){
 }
 const face=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>';$('play').setAttribute('aria-label',playing?'עצירה':'הפעלה')};
 const stop=()=>{clearTimeout(playing);playing=0;face()};
-const ready=f=>!f.path||(radarLayer(f.path),!tiles[f.path].isLoading());
+const ready=f=>!f.path||(near1()?inView(f.path).list.map(([x,y])=>have(f.path,x,y)).every(Boolean):!radarLayer(f.path).isLoading());
 function run(waited=0){
  const next=(pos+1)%frames.length,f=frames[next],pace=f?.path?420:layer==='wind'?1500:850;
  if(!f)return stop();
@@ -1069,7 +1145,7 @@ const step=n=>{stop();if(frames.length)show((pos+n+frames.length)%frames.length)
 $('prev').onclick=()=>step(-1);$('next1').onclick=()=>step(1);
 $('again').onclick=()=>{stop();frames=[];grid=null;fresh=Date.now();show(0);loadRadar();loadPlace();wantGrid(0)};
 $('slide').oninput=e=>{stop();show(+e.target.value)};
-map.on('zoomstart',wipe);map.on('moveend',()=>{paint();wantGrid()});map.on('resize',()=>{size();paint();wantGrid()});
+map.on('zoomstart',wipe);map.on('moveend',()=>{if(frames[pos])show(pos);wantGrid()});map.on('resize',()=>{size();paint();wantGrid()});
 map.on('click',e=>{const p=e.latlng.wrap();choose({name:`נקודה במפה (\u200e${p.lat.toFixed(2)}, ${p.lng.toFixed(2)}\u200e)`,lat:p.lat,lng:p.lng},false)});
 
 /* ---------- rain in the next hour at the chosen place, from radar movement ---------- */
@@ -1135,7 +1211,7 @@ function render(d){
  const lo=Math.min(...y.temperature_2m_min),hi=Math.max(...y.temperature_2m_max),r=hi-lo||1;
  $('days').innerHTML=y.time.map((x,i)=>{const a=y.temperature_2m_min[i],b=y.temperature_2m_max[i];return`<div class="day"><span>${i?new Date(x+'T12:00').toLocaleDateString('he-IL',{weekday:'long'}).replace('יום ',''):'היום'}</span><span title="${wx(y.weather_code[i])[0]}">${icon(wx(y.weather_code[i])[1])}</span><span class="r">${pct(y.precipitation_probability_max[i])}</span><span class="lo">${deg(a)}</span><span class="bar"><i style="right:${(a-lo)/r*100}%;left:${(hi-b)/r*100}%"></i></span><span>${deg(b)}</span></div>`}).join('');
 }
-function choose(p,move=true){place=p;store.set('place',p);pin.setLatLng([p.lat,p.lng]);if(move)map.setView([p.lat,p.lng],Math.max(7,map.getZoom()));loadPlace();soon()}
+function choose(p,move=true,zoom=7){place=p;store.set('place',p);pin.setLatLng([p.lat,p.lng]);if(move)map.setView([p.lat,p.lng],Math.max(zoom,map.getZoom()));loadPlace();soon()}
 
 /* ---------- search and location ---------- */
 const searching=on=>{$('search').hidden=!on;$('found').hidden=true;$('q').value='';if(on)$('q').focus()};
@@ -1149,15 +1225,16 @@ async function find(){
  }catch(e){if(e.name==='AbortError')return;hits=[];$('found').innerHTML=`<p>${why(e)}</p>`}
  $('found').hidden=false;
 }
-const pick=r=>{searching(false);choose({name:r.name,lat:r.latitude,lng:r.longitude})};
+const pick=r=>{searching(false);choose({name:r.name,lat:r.latitude,lng:r.longitude},true,11)};
 $('q').oninput=()=>{hits=[];clearTimeout(typed);typed=setTimeout(find,350)};
 $('search').onsubmit=async e=>{e.preventDefault();clearTimeout(typed);if(!hits.length)await find();if(hits[0])pick(hits[0])};
 $('found').onclick=e=>{const b=e.target.closest('button');if(b)pick(hits[b.dataset.i])};
 addEventListener('keydown',e=>{if(e.key==='Escape'){searching(false);menu(false);tell(false)}});
 addEventListener('click',e=>{if(!e.target.closest('#search,#find'))searching(false);if(!e.target.closest('#pick'))menu(false);if(!e.target.closest('#about,#info'))tell(false)});
 const tell=on=>{$('about').hidden=!on;$('info').setAttribute('aria-expanded',on)};$('info').onclick=()=>tell($('about').hidden);
+$('zin').onclick=()=>map.zoomIn();$('zout').onclick=()=>map.zoomOut();
 $('home').onclick=()=>map.setView(...HOME);
-$('here').onclick=()=>{if(!navigator.geolocation)return note('הדפדפן לא תומך באיתור מיקום. אפשר לחפש עיר.');note('מאתר מיקום…');navigator.geolocation.getCurrentPosition(p=>{note('');choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude})},()=>note('לא התקבלה גישה למיקום. אפשר לחפש עיר.'),{timeout:12000,maximumAge:3e5})};
+$('here').onclick=()=>{if(!navigator.geolocation)return note('הדפדפן לא תומך באיתור מיקום. אפשר לחפש עיר.');note('מאתר מיקום…');navigator.geolocation.getCurrentPosition(p=>{note('');choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude},true,13)},()=>note('לא התקבלה גישה למיקום. אפשר לחפש עיר.'),{timeout:12000,maximumAge:3e5})};
 
 /* ---------- full screen map <-> forecast; the hash lets the phone's back button return to the map ---------- */
 const mode=()=>{const full=location.hash!=='#forecast';document.body.classList.toggle('full',full);map.invalidateSize({pan:false});
