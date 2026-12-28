@@ -19,4 +19,4 @@
 
 ## אתר
 
-הבנייה יוצרת גם את `dist/`, אותה אפליקציה כאתר שאפשר להוסיף למסך הבית. כל דחיפה ל־`main` מפרסמת אותו ב־GitHub Pages (`.github/workflows/pages.yml`), אחרי שבוחרים בהגדרות המאגר Pages ← Source ← GitHub Actions.
+הבנייה יוצרת גם את `dist/`, אותה אפליקציה כאתר שאפשר להוסיף למסך הבית. כל דחיפה ל־`main` מפרסמת אותו ב־GitHub Pages דרך הענף `gh-pages` (`.github/workflows/pages.yml`).
