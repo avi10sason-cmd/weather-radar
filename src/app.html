@@ -2,53 +2,74 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מכ"ם מזג אוויר</title>
-<meta name="theme-color" content="#12282e">
+<meta name="theme-color" content="#c9e1ee">
 <meta name="description" content="מכ&quot;ם גשם, עננים, רוח, טמפרטורה ותחזית מזג אוויר בעברית">
 <!--SITE-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>/*LEAFLET_CSS*/</style>
 <style>
-:root{color-scheme:dark;--bg:#12282e;--up:#1b383f;--line:#2c4d55;--ink:#f1f8f6;--soft:#a9c5c4;--hot:#ff8465;--rain:#56c4ec}
+:root{color-scheme:light;--bg:#fff;--page:#eef4f7;--line:#dbe5ea;--ink:#2b3a45;--soft:#5a6a76;--blue:#0d6fae;--rain:#0b71a8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 390px;grid-template-areas:"map side"}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 390px;overflow:hidden}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
-#stage{grid-area:map;position:relative;height:100%;overflow:hidden}
-#map{position:absolute;inset:0;background:#0d1d22}
+#stage{position:relative;height:100vh;height:100dvh;overflow:hidden}
+#map{position:absolute;inset:0;background:#c9e1ee}
 #map canvas.fx{position:absolute;top:0;left:0;pointer-events:none}
+.pix canvas{image-rendering:pixelated}
 .leaflet-container{font:inherit}
-.leaflet-control-attribution{background:#12282ecc!important;color:var(--soft)!important;font-size:11px}
+.leaflet-control-attribution{background:#ffffffb0!important;color:var(--soft)!important;font-size:10px}
 .leaflet-control-attribution a{color:inherit!important}
-.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important}
-.leaflet-bar{border-color:var(--line)!important}
-.city span{position:absolute;transform:translate(-50%,6px);white-space:nowrap;direction:rtl;font-size:13px;font-weight:500;color:#fff;text-shadow:0 0 3px #0d1d22,0 0 3px #0d1d22,0 1px 4px #0d1d22}
-.city::before{content:'';position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000}
-.pin{border-radius:50%;background:var(--hot);border:3px solid #fff}
-#layers{position:absolute;z-index:900;top:14px;right:14px;display:flex;background:var(--bg);border-radius:12px;padding:4px;box-shadow:0 3px 14px #0007}
-#layers button{height:44px;padding:0 16px;border-radius:9px;color:var(--soft);font-weight:500}
-#layers button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#time{position:absolute;z-index:900;bottom:26px;right:14px;left:14px;max-width:640px;margin:auto;background:var(--bg);border-radius:14px;padding:10px 14px;box-shadow:0 3px 14px #0007}
-#time .row{display:flex;gap:12px;align-items:center}
-#play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--hot);color:#25110b;display:grid;place-items:center}
-#play svg{width:20px;fill:currentColor}
-#slide{flex:1;height:32px;accent-color:var(--hot);width:100%}
-#when{font-weight:700}#kind{color:var(--soft);font-size:14px;margin-inline-start:8px}
-#legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);margin-top:4px}
-#legend i{flex:1;height:7px;border-radius:4px}
-#side{grid-area:side;height:100%;overflow-y:auto;padding:16px 20px 28px}
-form{display:flex;gap:8px;position:relative}
-#q{flex:1;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--up);padding:0 14px}
-#q::placeholder{color:var(--soft)}
-#here,#full{flex:none;width:46px;height:46px;border-radius:10px;background:var(--up);display:grid;place-items:center}
-#here svg,#full svg{width:22px;stroke:currentColor;fill:none;stroke-width:2}
-#found{position:absolute;top:52px;right:0;left:0;z-index:1000;background:var(--up);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #0008}
-#found button{display:block;width:100%;min-height:44px;padding:8px 14px;text-align:start}
-#found button:hover,#found button:focus{background:var(--line)}
-#found small{color:var(--soft)}#found p{margin:0;padding:12px 14px}
-#hero{position:relative;isolation:isolate;overflow:hidden;margin:16px -20px 0;height:370px;padding:20px;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 8px #0a1c24cc}
+.city,.land{pointer-events:none}
+.city span,.land span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;direction:rtl;font-size:15px;font-weight:500;color:#35587c;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff}
+.land span{font-size:18px;font-weight:400;letter-spacing:3px;color:#7f93a4}
+.pin::before{content:'';position:absolute;inset:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:radial-gradient(circle,#fff 0 24%,var(--blue) 28%);border:2px solid #fff;box-shadow:-1px 1px 5px #0006}
+#stage>:not(#map){position:absolute;z-index:900}
+.col button,#card,#pill,#layers,#legend,#search,#about,#time .round,#full{background:#fffffff2;box-shadow:0 2px 8px #1d3a5040}
+.col{top:12px;display:grid;gap:12px}.left{left:12px}.right{right:12px}
+.col button,#full{width:46px;height:46px;border-radius:9px;display:grid;place-items:center}
+button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+button svg .solid{fill:currentColor;stroke:none}
+.round,.col .round{border-radius:50%}
+#info{font:italic 700 25px Georgia,serif}
+#chip{height:auto;padding:5px 0 3px;line-height:1.2}#oicon{display:contents}#chip svg{width:32px;height:32px;stroke:none}#chip b{font-size:16px;font-weight:700}
+#card{top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 140px);border-radius:9px;padding:7px 18px;text-align:center;line-height:1.35}
+#card span,#card b{display:block}#card span{color:var(--soft);font-size:15px}#card b{font-weight:500;font-size:17px}
+#legend{left:12px;bottom:92px;border-radius:9px;padding:7px 8px 4px;font-size:13px;line-height:15px;direction:ltr}
+#legend div{display:grid;grid-template-columns:28px 22px;gap:5px;align-items:center}#legend i{height:13px;border:1px solid #0001}#legend p{margin:3px 0 0;text-align:center;direction:rtl}
+#pick{right:12px;bottom:92px;display:grid;justify-items:end;gap:8px}
+#pill{min-height:46px;border-radius:23px;padding:0 18px;display:flex;align-items:center;gap:12px;font-weight:500;font-size:17px}#pill svg{width:20px}
+#pill[aria-expanded=true] svg{transform:rotate(180deg)}
+#layers{border-radius:14px;overflow:hidden;min-width:170px}
+#layers button{display:block;width:100%;min-height:46px;padding:0 18px;text-align:start}
+#layers button+button{border-top:1px solid var(--line)}#layers button[aria-pressed=true]{background:var(--blue);color:#fff}
+#time{left:12px;right:12px;bottom:24px;max-width:620px;margin:auto;display:flex;align-items:center;gap:10px}
+#time .round{flex:none;width:50px;height:50px;display:grid;place-items:center;color:#4b5a65}
+#play svg{fill:currentColor;stroke:none}
+#slide{flex:1;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none}
+#slide::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:#fff;border:1.5px solid #4b5a65}
+#slide::-moz-range-track{height:7px;border-radius:5px;background:#fff;border:1.5px solid #4b5a65}
+#slide::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 1px 6px #0006}
+#slide::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 1px 6px #0006}
+#stage>#search{z-index:1000;top:12px;left:12px;right:12px;max-width:520px;margin:auto;border-radius:9px;display:flex;align-items:center}
+#q{flex:1;height:50px;border:0;border-radius:9px;background:none;padding:0 16px}#q::placeholder{color:var(--soft)}
+#q::-webkit-search-cancel-button{display:none}
+#qx{width:50px;height:50px;display:grid;place-items:center}#qx svg{width:20px}
+#found{position:absolute;top:56px;right:0;left:0;background:#fff;border-radius:9px;overflow:hidden;box-shadow:0 8px 24px #1d3a5050}
+#found button{display:block;width:100%;min-height:46px;padding:8px 16px;text-align:start}
+#found button:hover,#found button:focus{background:var(--page)}
+#found small{color:var(--soft)}#found p{margin:0;padding:12px 16px}
+#stage>#about{z-index:950;right:70px;top:128px;width:270px;max-width:calc(100% - 82px);border-radius:12px;padding:4px 16px;font-size:15px}#about p{margin:10px 0}#about a{color:var(--blue)}
+.msg{top:84px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 140px);background:#7a2e12;color:#fff;padding:8px 14px;border-radius:9px;font-size:15px;text-align:center}
+#side{position:relative;height:100vh;height:100dvh;overflow-y:auto;padding:0 20px 28px}
+#full{position:absolute;top:14px;left:14px;z-index:5}
+body.full{grid-template-columns:minmax(0,1fr)}body.full #side{display:none}
+@media(max-width:760px){body{display:block}#side{position:fixed;inset:0;z-index:2000;background:var(--page)}}
+@media(max-height:560px){#legend{display:none}}
+#hero{position:relative;isolation:isolate;overflow:hidden;margin:0 -20px;height:370px;padding:20px;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 8px #0a1c24cc}
 #scene{position:absolute;inset:0;z-index:-1}#scene svg{width:100%;height:100%;display:block}
 h1{font-size:24px;line-height:1.2;margin:0}
 #temp{font-size:92px;line-height:1.05;font-weight:500;letter-spacing:-4px}
@@ -61,44 +82,45 @@ h1{font-size:24px;line-height:1.2;margin:0}
 .rays{transform-origin:105px 92px;animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .star{animation:twinkle 4s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){#scene *{animation:none!important}.flash{opacity:1}}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:18px 0 0;padding:16px 0;border-block:1px solid var(--line)}
+#wx dl,#hours,#days{background:var(--bg);border-radius:14px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:16px 0 0;padding:16px}
 dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:500}
-dd svg{width:15px;height:15px;vertical-align:-2px;fill:var(--hot);margin-inline-start:4px}
+dd svg{width:15px;height:15px;vertical-align:-2px;fill:var(--blue);margin-inline-start:4px}
 h2{font-size:17px;margin:22px 0 8px}
-#hours{display:flex;overflow-x:auto;gap:2px;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-#hours div{flex:none;width:58px;text-align:center;font-size:14px}
-#hours svg{width:32px;height:32px;display:block;margin:2px auto}
-#hours b{display:block;font-size:16px;font-weight:500}
-#hours span{display:block;color:var(--soft);font-size:13px}#hours .r{color:var(--rain)}
-.day{display:grid;grid-template-columns:62px 30px 44px 34px minmax(0,1fr) 34px;gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}
-.day svg{width:30px;height:30px}.day .r{color:var(--rain);font-size:13px}.day .lo{color:var(--soft);text-align:left}
-.bar{height:7px;border-radius:4px;background:var(--up);position:relative}
-.bar i{position:absolute;inset-block:0;border-radius:4px;background:linear-gradient(to left,#56c4ec,#ffd36b,#ff8465)}
-.msg{position:absolute;z-index:950;top:76px;right:14px;max-width:calc(100% - 28px);background:var(--hot);color:#25110b;padding:8px 14px;border-radius:10px;font-size:15px}
-#err{background:var(--up);border-radius:10px;padding:14px;margin-top:16px}#err button{background:var(--hot);color:#25110b;border-radius:8px;height:44px;padding:0 18px;margin-top:8px;display:block}
-.src{color:var(--soft);font-size:13px;margin:20px 0 0}.src a{color:inherit}
-@media(max-width:760px){html,body{height:auto}body{display:block}#stage{height:66vh;height:66svh}#side{height:auto;overflow:visible;padding-inline:16px}#hero{margin-inline:-16px;padding-inline:16px}#layers{left:14px}#layers button{flex:1;padding:0}.leaflet-top.leaflet-left{top:62px}}
-/* full screen map: the forecast panel is hidden until its button is pressed */
-#open{position:absolute;z-index:900;top:78px;right:14px;max-width:calc(100% - 84px);min-height:48px;display:none;align-items:center;gap:8px;padding:4px 14px;background:var(--bg);border-radius:12px;box-shadow:0 3px 14px #0007;font-weight:500}
-#open svg{width:30px;height:30px;flex:none}#open b{font-size:20px;font-weight:700}#open>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#open i{font-style:normal;font-size:14px;color:var(--hot);white-space:nowrap}
-#oicon{display:contents}
-body.full{display:block;height:100%;overflow:hidden}body.full #stage{height:100vh;height:100dvh}body.full #side{display:none}body.full #open{display:flex}
-body.full .msg{top:138px}
+#hours{display:flex;overflow-x:auto;gap:2px;padding:12px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#hours div{flex:none;width:60px;text-align:center;font-size:14px}
+#hours svg{width:34px;height:34px;display:block;margin:2px auto}
+#hours b{display:block;font-size:17px;font-weight:500}
+#hours span{display:block;color:var(--soft);font-size:13px}#hours .r{color:var(--rain);font-weight:500}
+#days{padding:2px 14px}
+.day{display:grid;grid-template-columns:56px 30px 42px 32px minmax(0,1fr) 32px;gap:8px;align-items:center;min-height:46px;font-size:15px}
+.day+.day{border-top:1px solid var(--line)}
+.day svg{width:30px;height:30px;display:block}.day .r{color:var(--rain);font-size:13px;font-weight:500}.day .lo{color:var(--soft);text-align:left}
+.bar{height:8px;border-radius:4px;background:var(--page);position:relative}
+.bar i{position:absolute;inset-block:0;border-radius:4px;background:linear-gradient(to left,#3aa7de,#f7c63c,#ee6a3c)}
+#err{background:var(--bg);border-radius:14px;padding:16px;margin-top:16px}#err button{background:var(--blue);color:#fff;border-radius:9px;height:46px;padding:0 18px;margin-top:8px;display:block}
 </style></head><body class="full">
 <main id="stage"><div id="map" dir="ltr" aria-label="מפת מזג אוויר"></div>
-<div id="layers" role="group" aria-label="שכבת מפה"></div>
-<button id="open"><span id="oname"></span><b id="otemp"></b><span id="oicon"></span><i>לתחזית</i></button>
+<div id="card"><span id="kind">טוען…</span><b id="when"></b></div>
+<div class="col left"><button id="find" aria-label="חיפוש עיר" title="חיפוש עיר"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg></button>
+<button id="here" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l8 2.500 2.500 8z" class="solid"/></svg></button>
+<button id="home" aria-label="חזרה למפת ישראל" title="חזרה למפת ישראל"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12.500L12 3l10 9.500h-3V21h-5v-6h-4v6H5v-8.500z" class="solid"/></svg></button></div>
+<div class="col right"><button id="open" aria-label="תחזית מלאה" title="תחזית מלאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.500h18M3 12h18M3 18.500h18"/></svg></button>
+<button id="chip" title="תחזית מלאה"><span id="oicon"></span><b id="otemp">–</b></button>
+<button id="info" class="round" aria-label="מידע" title="מידע" aria-expanded="false">i</button></div>
+<form id="search" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="חיפוש עיר" aria-label="חיפוש עיר"><button type="button" id="qx" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="found" hidden></div></form>
+<div id="about" hidden><p>לחיצה על המפה מציגה תחזית לאותה נקודה.</p><p>צבעי המכ"ם מראים את עוצמת הגשם במ"מ לשעה, בחישוב מקורב. העננים, הרוח והטמפרטורה מגיעים ממודל תחזית.</p><p>מכ"ם: <a href="https://www.rainviewer.com/">RainViewer</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a>. מפה: <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p></div>
 <div id="note" class="msg" role="status" hidden></div>
-<div id="time"><div><span id="when">טוען…</span><span id="kind"></span></div>
-<div class="row"><button id="play" aria-label="הפעלה"></button><input id="slide" type="range" min="0" max="0" value="0" aria-label="זמן במפה"></div>
-<div id="legend"><span id="l1"></span><i id="lb"></i><span id="l2"></span></div></div></main>
-<aside id="side"><form id="search" role="search"><input id="q" type="search" autocomplete="off" placeholder="חיפוש עיר" aria-label="חיפוש עיר"><button type="button" id="here" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" id="full" aria-label="מפה במסך מלא" title="מפה במסך מלא"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div id="found" hidden></div></form>
+<div id="legend" aria-label="מקרא"></div>
+<div id="pick"><div id="layers" role="group" aria-label="שכבת מפה" hidden></div><button id="pill" aria-expanded="false"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
+<div id="time" dir="ltr"><button id="again" class="round" aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/></svg></button><button id="play" class="round" aria-label="הפעלה"></button>
+<input id="slide" type="range" min="0" max="0" value="0" aria-label="זמן במפה"><button id="prev" class="round" aria-label="הזמן הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next1" class="round" aria-label="הזמן הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></main>
+<aside id="side"><button id="full" aria-label="חזרה למפה" title="חזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <section id="hero"><div id="scene" aria-hidden="true"></div><h1 id="name"></h1><b id="temp"></b><p id="sum"></p><p id="next"></p></section><div id="err" hidden></div>
 <div id="wx" hidden><dl id="facts"></dl>
 <h2>24 השעות הקרובות</h2><div id="hours" tabindex="0" aria-label="תחזית שעתית"></div>
 <h2>7 ימים</h2><div id="days"></div></div>
-<p class="src">לחיצה על המפה מציגה תחזית לאותה נקודה. מכ"ם: <a href="https://www.rainviewer.com/">RainViewer</a>. תחזית: <a href="https://open-meteo.com/">Open-Meteo</a>.</p></aside>
+</aside>
 <script type="application/json" id="geo">/*GEO*/</script>
 <script>/*LEAFLET_JS*/</script>
 <script>
@@ -112,18 +134,18 @@ let noteTimer;
 const note=t=>{$('note').textContent=t;$('note').hidden=!t;clearTimeout(noteTimer);if(t)noteTimer=setTimeout(()=>$('note').hidden=true,6000)};
 
 /* ---------- icons and weather codes ---------- */
-const cloud='<path d="M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.500 7.500 0 0 1-1 15z" fill="#d5e5e6"/>';
-const sun='<circle cx="24" cy="24" r="9" fill="#ffd36b"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>';
-const moon='<path d="M30 8a16 16 0 1 0 10 24A14 14 0 0 1 30 8z" fill="#f3e6b8"/>';
+const cloud='<path d="M14 36a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7.500 7.500 0 0 1-1 15z" fill="#a4bccb"/>';
+const sun='<circle cx="24" cy="24" r="9" fill="#fbb51c"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3" stroke="#fbb51c" stroke-width="3" stroke-linecap="round"/>';
+const moon='<path d="M30 8a16 16 0 1 0 10 24A14 14 0 0 1 30 8z" fill="#8a94c8"/>';
 const up=s=>`<g transform="translate(0 -7)">${s}</g>`;
 const drops=c=>`<path d="M16 34l-3 8M25 34l-3 8M34 34l-3 8" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
 const art={
  clear:n=>n?moon:sun,
  part:n=>`<g transform="translate(14 -3) scale(.72)">${n?moon:sun}</g><g transform="translate(-3 6)">${cloud}</g>`,
  cloud:()=>cloud, fog:()=>up(cloud)+'<path d="M10 36h28M14 42h20" stroke="#a9c5c4" stroke-width="3" stroke-linecap="round"/>',
- rain:()=>up(cloud)+drops('#56c4ec'),
- snow:()=>up(cloud)+'<g fill="#fff"><circle cx="15" cy="37" r="2.500"/><circle cx="25" cy="41" r="2.500"/><circle cx="34" cy="36" r="2.500"/></g>',
- storm:()=>up(cloud)+'<path d="M26 27l-8 10h6l-3 9 10-12h-6l4-7z" fill="#ffd36b"/>'};
+ rain:()=>up(cloud)+drops('#1a86c8'),
+ snow:()=>up(cloud)+'<g fill="#5aa9d6"><circle cx="15" cy="37" r="2.500"/><circle cx="25" cy="41" r="2.500"/><circle cx="34" cy="36" r="2.500"/></g>',
+ storm:()=>up(cloud)+'<path d="M26 27l-8 10h6l-3 9 10-12h-6l4-7z" fill="#f2a900"/>'};
 const icon=(k,n)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${art[k](n)}</svg>`;
 const codes={0:['בהיר','clear'],1:['בהיר ברובו','part'],2:['מעונן חלקית','part'],3:['מעונן','cloud'],45:['ערפל','fog'],48:['ערפל קופא','fog'],51:['טפטוף קל','rain'],53:['טפטוף','rain'],55:['טפטוף חזק','rain'],56:['טפטוף קופא','rain'],57:['טפטוף קופא','rain'],61:['גשם קל','rain'],63:['גשם','rain'],65:['גשם חזק','rain'],66:['גשם קופא','rain'],67:['גשם קופא','rain'],71:['שלג קל','snow'],73:['שלג','snow'],75:['שלג כבד','snow'],77:['גרגרי שלג','snow'],80:['ממטרים קלים','rain'],81:['ממטרים','rain'],82:['ממטרים חזקים','rain'],85:['ממטרי שלג','snow'],86:['ממטרי שלג כבדים','snow'],95:['סופת רעמים','storm'],96:['סופת רעמים וברד','storm'],99:['סופת רעמים וברד','storm']};
 const wx=c=>codes[c]||['לא ידוע','cloud'];
@@ -161,41 +183,48 @@ function drawScene(k,phase){
 
 /* ---------- map ---------- */
 let place=store.get('place',{name:'תל אביב',lat:32.08,lng:34.78});
-const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:11,worldCopyJump:true}).setView([place.lat,place.lng],7);
+const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:11,worldCopyJump:true});
+const HOME=[[31.55,34.95],7],inHome=p=>p.lat>29&&p.lat<33.6&&p.lng>33.8&&p.lng<36;
+if(inHome(place))map.setView(...HOME);else map.setView([place.lat,place.lng],7);
 map.createPane('radar').style.zIndex=420;
-L.control.zoom({position:'topleft',zoomInTitle:'הגדלה',zoomOutTitle:'הקטנה'}).addTo(map);
 map.attributionControl.setPrefix(false);
 const geo=JSON.parse($('geo').textContent),paper=L.canvas({padding:.4});
 const area=(coordinates,style)=>L.geoJSON({type:'MultiPolygon',coordinates},{renderer:paper,interactive:false,style:{weight:1,opacity:1,fillOpacity:1,...style}}).addTo(map);
-area(geo.land,{color:'#5d7f85',fillColor:'#2b4249'});area(geo.lakes,{color:'#0d1d22',fillColor:'#0d1d22'});
+area(geo.land,{color:'#dfb9c4',weight:1.6,fillColor:'#f8f5ef'});area(geo.urban,{stroke:false,fillColor:'#ebe5d8'});
+const roads=L.geoJSON({type:'MultiLineString',coordinates:geo.roads},{renderer:paper,interactive:false,style:{color:'#f6cf80',weight:1.4,opacity:1}});
+area(geo.lakes,{color:'#a9cfe2',fillColor:'#c9e1ee'});
+const roadsAt=()=>map.getZoom()>5?roads.addTo(map):roads.remove();map.on('zoomend',roadsAt);roadsAt();
 map.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
 map.createPane('names').style.cssText='z-index:460;pointer-events:none';
 const names=L.layerGroup().addTo(map);
 function label(){
  names.clearLayers();const z=map.getZoom(),b=map.getBounds(),used=[];
- for(const [n,lat,lng,min] of geo.cities){
-  if(min>z||!b.contains([lat,lng]))continue;
-  const p=map.latLngToContainerPoint([lat,lng]),w=n.length*8+14;
-  if(used.some(u=>Math.abs(u.x-p.x)<(u.w+w)/2&&Math.abs(u.y-p.y)<24))continue;
-  used.push({x:p.x,y:p.y,w});
-  const el=document.createElement('span');el.textContent=n;
-  L.marker([lat,lng],{pane:'names',interactive:false,keyboard:false,icon:L.divIcon({className:'city',html:el,iconSize:[0,0]})}).addTo(names);
-  if(used.length>70)break;
- }
+ const put=(n,lat,lng,cls,w,h)=>{
+  if(!b.contains([lat,lng]))return;const p=map.latLngToContainerPoint([lat,lng]);
+  if(used.some(u=>Math.abs(u.x-p.x)<(u.w+w)/2&&Math.abs(u.y-p.y)<(u.h+h)/2))return;
+  used.push({x:p.x,y:p.y,w,h});const el=document.createElement('span');el.textContent=n;
+  L.marker([lat,lng],{pane:'names',interactive:false,keyboard:false,icon:L.divIcon({className:cls,html:el,iconSize:[0,0]})}).addTo(names)};
+ const small=innerWidth<760?90:140;
+ for(const [n,lat,lng,min] of geo.cities)if(min<=Math.min(z,4))put(n,lat,lng,'city',n.length*9+14,24);
+ if(z<9)for(const [n,lat,lng,min] of geo.countries)if(min<=z)put(n,lat,lng,'land',n.length*13+14,28);
+ for(const [n,lat,lng,min] of geo.cities){if(used.length>small)break;if(min<=z&&min>4)put(n,lat,lng,'city',n.length*9+14,24)}
 }
 map.on('moveend',label);label();
-const pin=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'pin',iconSize:[18,18]}),keyboard:false,interactive:false}).addTo(map);
+const pin=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'pin',iconSize:[26,26],iconAnchor:[13,42]}),keyboard:false,interactive:false}).addTo(map);
 
 /* ---------- layers: colour scales are [value, r,g,b,alpha] ---------- */
-const rainStops=[[0,206,192,135,0],[.1,206,192,135,.5],[.4,136,221,238,.7],[1,0,153,204,.75],[3,0,85,136,.85],[6,255,238,0,.85],[12,255,68,0,.9],[30,255,170,255,.95]];
+const mm=[[.1,'1fe0f2'],[.8,'0f93ff'],[1.2,'1a10cc'],[2,'12f012'],[4,'02c60a'],[6,'0a8f12'],[9,'fdfd00'],[13,'e6bf00'],[18,'ff9100'],[24,'ff0000'],[30,'cf0008'],[40,'a80a14'],[50,'ee00ee'],[100,'9a52c8'],[200,'ffffff']].map(([v,h])=>[v,...[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))]);
+const rainColour=v=>{let c=null;for(const m of mm)if(v>=m[0])c=m;return c?[c[1],c[2],c[3],.92]:[31,224,242,0]};
 const layers={
- rain:{t:'גשם',key:'precipitation',stops:rainStops,lo:'קל',hi:'חזק'},
- cloud:{t:'עננים',key:'cloud_cover',stops:[[0,255,255,255,0],[20,255,255,255,.08],[100,240,248,250,.8]],lo:'0%',hi:'100%'},
- wind:{t:'רוח',key:'wind_speed_10m',stops:[[0,40,90,110,.35],[15,60,160,160,.5],[30,240,210,100,.55],[50,255,110,80,.65],[90,200,60,160,.75]],lo:'0',hi:'90 קמ"ש'},
- temp:{t:'טמפרטורה',key:'temperature_2m',stops:[[-15,130,90,200,.8],[0,50,100,220,.75],[10,60,180,205,.7],[20,240,205,90,.7],[30,250,110,60,.75],[42,180,25,55,.85]],lo:'\u200e-15°',hi:'42°'}};
+ rain:{t:'מכ"ם גשם',f:'תחזית גשם',key:'precipitation',unit:'מ"מ לשעה'},
+ cloud:{t:'עננים',f:'תחזית עננות',key:'cloud_cover',unit:'אחוזים',marks:[100,80,60,40,20],stops:[[0,120,140,160,0],[15,120,140,160,.08],[100,84,102,122,.8]]},
+ wind:{t:'רוח',f:'תחזית רוח',key:'wind_speed_10m',unit:'קמ"ש',marks:[90,70,50,40,30,20,10,0],stops:[[0,190,225,240,.45],[15,110,205,200,.55],[30,245,215,90,.6],[50,250,125,60,.7],[90,190,50,150,.8]]},
+ temp:{t:'טמפרטורה',f:'תחזית טמפרטורה',key:'temperature_2m',unit:'מעלות',marks:[40,35,30,25,20,15,10,5,0,-10],stops:[[-15,130,90,200,.65],[0,60,120,230,.6],[10,70,195,215,.55],[20,245,215,90,.55],[30,250,120,60,.62],[42,185,25,50,.7]]}};
 let layer=store.get('layer','rain');if(!layers[layer])layer='rain';
-$('layers').innerHTML=Object.entries(layers).map(([k,v])=>`<button data-k="${k}">${v.t}</button>`).join('');
-$('layers').onclick=e=>{const k=e.target.dataset.k;if(k)setLayer(k)};
+$('layers').innerHTML=Object.entries(layers).map(([k,v])=>`<button data-k="${k}">${esc(v.t)}</button>`).join('');
+const menu=on=>{$('layers').hidden=!on;$('pill').setAttribute('aria-expanded',on)};
+$('pill').onclick=()=>menu($('layers').hidden);
+$('layers').onclick=e=>{const k=e.target.dataset.k;if(k){setLayer(k);menu(false)}};
 const colour=(st,v)=>{if(v<=st[0][0])return st[0].slice(1);for(let i=1;i<st.length;i++)if(v<=st[i][0]){const a=st[i-1],b=st[i],f=(v-a[0])/(b[0]-a[0]);return[1,2,3,4].map(j=>a[j]+(b[j]-a[j])*f)}return st.at(-1).slice(1)};
 
 /* ---------- forecast grid over the visible area ---------- */
@@ -213,7 +242,7 @@ async function loadGrid(){
   g.times=d[0].hourly.time;
   g.pts=d.map(p=>{const h=p.hourly;h.u=h.wind_speed_10m.map((s,i)=>-s*Math.sin(h.wind_direction_10m[i]*Math.PI/180));h.v=h.wind_speed_10m.map((s,i)=>-s*Math.cos(h.wind_direction_10m[i]*Math.PI/180));return h});
   grid=g;buildFrames();
- }catch(e){if(e.name!=='AbortError'){note(why(e));if(!frames.length)$('when').textContent='אין נתונים'}}
+ }catch(e){if(e.name!=='AbortError'){note(why(e));if(!frames.length)$('kind').textContent='אין נתונים'}}
 }
 const wantGrid=(ms=700)=>{clearTimeout(gridTimer);gridTimer=setTimeout(loadGrid,ms)};
 const at=(key,i,lat,lng)=>{const g=grid,X=Math.min(N-1.001,Math.max(0,(lng-g.w)/(g.e-g.w)*(N-1))),Y=Math.min(N-1.001,Math.max(0,(lat-g.s)/(g.n-g.s)*(N-1))),x=X|0,y=Y|0,p=X-x,q=Y-y,z=(a,b)=>g.pts[b*N+a][key][i]??0;
@@ -231,19 +260,32 @@ function paint(){
  wipe();for(const c of fx)L.DomUtil.setPosition(c,map.containerPointToLayerPoint([0,0]));const f=frames[pos];if(!f||f.path||!grid||!W)return;
  const l=layers[layer],i=f.i;cols=Math.ceil(W/S)+1;const rows=Math.ceil(H/S)+1,wind=layer==='wind';
  small.width=cols;small.height=rows;const c=small.getContext('2d'),im=c.createImageData(cols,rows);vec=wind?new Float32Array(cols*rows*2):null;
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const p=map.containerPointToLatLng([x*S,y*S]),o=y*cols+x,k=colour(l.stops,at(l.key,i,p.lat,p.lng));
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const p=map.containerPointToLatLng([x*S,y*S]),o=y*cols+x,n=at(l.key,i,p.lat,p.lng),k=l.stops?colour(l.stops,n):rainColour(n);
   im.data.set([k[0],k[1],k[2],k[3]*255],o*4);if(wind){vec[o*2]=at('u',i,p.lat,p.lng);vec[o*2+1]=-at('v',i,p.lat,p.lng)}}
  c.putImageData(im,0,0);const g=field.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(small,-S/2,-S/2,cols*S,rows*S);
  if(wind){parts=Array.from({length:Math.min(1100,W*H/550|0)},born);if(still){for(let n=0;n<40;n++)blow(false)}else raf=requestAnimationFrame(tick)}
 }
 const born=()=>({x:Math.random()*W,y:Math.random()*H,a:Math.random()*90|0});
 function blow(fade){const g=flow.getContext('2d');if(fade){g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.93)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
- g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.3;g.beginPath();
+ g.strokeStyle='rgba(24,58,92,.5)';g.lineWidth=1.3;g.beginPath();
  for(const p of parts){const o=((p.y/S|0)*cols+(p.x/S|0))*2,u=vec[o]*.07,v=vec[o+1]*.07;g.moveTo(p.x,p.y);p.x+=u;p.y+=v;g.lineTo(p.x,p.y);if(++p.a>90||p.x<0||p.y<0||p.x>=W||p.y>=H)Object.assign(p,born(),{a:0})}g.stroke()}
 let last=0;const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<30)return;last=t;blow(true)};
 
 /* ---------- radar frames + timeline ---------- */
-let radar=[],host='',tiles={},frames=[],pos=0,playing=0;
+// RainViewer sends one fixed palette: one colour per dBZ step. Turn it back into mm per hour, then into our scale.
+const dbz={};const steps=(from,list)=>list.split(' ').forEach((h,i)=>dbz[parseInt(h,16)]=from+i);
+steps(15,'88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff');
+const tint={};for(const c in dbz)tint[c]=rainColour((10**(dbz[c]/10)/200)**(1/1.6));
+const Radar=L.GridLayer.extend({createTile(c,done){
+ const t=document.createElement('canvas'),im=new Image();t.width=t.height=256;im.crossOrigin='anonymous';
+ im.onload=()=>{const g=t.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,256,256),a=d.data;
+  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;
+   const k=a[i+3]<255?(a[i+3]<120?null:mm[0].slice(1)):tint[a[i]<<16|a[i+1]<<8|a[i+2]]||mm[12].slice(1);
+   if(k){a[i]=k[0];a[i+1]=k[1];a[i+2]=k[2];a[i+3]=235}else a[i+3]=0}
+  g.putImageData(d,0,0);done(null,t)};
+ im.onerror=()=>done(new Error('radar tile'),t);
+ im.src=`${host}${this.options.path}/256/${c.z}/${c.x}/${c.y}/2/0_0.png`;return t}});
+let fresh=Date.now(),radar=[],host='',tiles={},frames=[],pos=0,playing=0;
 async function loadRadar(){
  try{const d=await getJSON('https://api.rainviewer.com/public/weather-maps.json');host=d.host;const all=d.radar?.past||[];radar=all.filter((_,i)=>(all.length-1-i)%2===0);
   for(const p in tiles)if(!radar.some(r=>r.path===p)){tiles[p].remove();delete tiles[p]}
@@ -262,21 +304,25 @@ const clock=t=>new Date(t*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minut
 function show(i){
  pos=i;const f=frames[i];$('slide').value=i;
  for(const p in tiles)if(p!==f?.path)tiles[p].setOpacity(0);
- if(!f){wipe();$('when').textContent='טוען…';$('kind').textContent='';return}
- if(f.path){const y=tiles[f.path]??=L.tileLayer(`${host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{maxNativeZoom:7,maxZoom:11,opacity:0,pane:'radar',keepBuffer:0,updateWhenIdle:true,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);y.setOpacity(.85)}
- const day=new Date(f.t*1000).getDate()!==new Date().getDate()&&f.t*1000>Date.now()?'מחר, ':'';
- $('when').textContent=day+clock(f.t);$('kind').textContent=f.path?(f.now?'מכ"ם, המדידה האחרונה':'מכ"ם, מדידה'):(f.now?'מצב נוכחי לפי מודל':'תחזית');
+ if(!f){wipe();$('kind').textContent='טוען…';$('when').textContent='';return}
+ if(f.path){const y=tiles[f.path]??=new Radar({path:f.path,className:'pix',maxNativeZoom:7,maxZoom:11,opacity:0,pane:'radar',keepBuffer:0,updateWhenIdle:true,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map);y.setOpacity(1)}
+ const d=new Date(f.t*1000);$('when').textContent=d.toLocaleDateString('he-IL',{weekday:'long'})+' '+[d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('/')+' '+clock(f.t);
+ $('kind').textContent=f.path?(f.now?'מכ"ם גשם, מדידה אחרונה':'מכ"ם גשם'):layers[layer].f;
  $('slide').setAttribute('aria-valuetext',$('when').textContent+' '+$('kind').textContent);paint();
 }
 function setLayer(k){
  layer=k;store.set('layer',k);for(const b of $('layers').children)b.setAttribute('aria-pressed',b.dataset.k===k);
- const l=layers[k],a=l.stops[0][0],z=l.stops.at(-1)[0];$('l1').textContent=l.lo;$('l2').textContent=l.hi;
- $('lb').style.background='linear-gradient(to left,'+l.stops.map((s,i)=>`rgba(${s[1]},${s[2]},${s[3]},${Math.max(k==='rain'?s[4]:s[4]*1.3,.05)}) ${k==='rain'?i/(l.stops.length-1)*100:(s[0]-a)/(z-a)*100}%`)+')';
+ const l=layers[k],rows=l.marks?l.marks.map(v=>[v,colour(l.stops,v)]):mm.map(m=>[m[0],[m[1],m[2],m[3],1]]).reverse();
+ $('pill').firstElementChild.textContent=l.t;
+ $('legend').innerHTML=rows.map(([v,c])=>`<div><span>${v}</span><i style="background:rgba(${c})"></i></div>`).join('')+`<p>${esc(l.unit.split(' ')[0])}${k==='rain'?'<br>לשעה':''}</p>`;
  frames=[];buildFrames();wantGrid(0);
 }
 const face=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>';$('play').setAttribute('aria-label',playing?'עצירה':'הפעלה')};
 const stop=()=>{clearInterval(playing);playing=0;face()};
 $('play').onclick=()=>{if(playing)return stop();if(frames.length<2)return;playing=setInterval(()=>show((pos+1)%frames.length),layer==='wind'?1600:900);face()};
+const step=n=>{stop();if(frames.length)show((pos+n+frames.length)%frames.length)};
+$('prev').onclick=()=>step(-1);$('next1').onclick=()=>step(1);
+$('again').onclick=()=>{stop();frames=[];grid=null;fresh=Date.now();show(0);loadRadar();loadPlace();wantGrid(0)};
 $('slide').oninput=e=>{stop();show(+e.target.value)};
 map.on('zoomstart',wipe);map.on('moveend',()=>{paint();wantGrid()});map.on('resize',()=>{size();paint();wantGrid()});
 map.on('click',e=>{const p=e.latlng.wrap();choose({name:`נקודה במפה (\u200e${p.lat.toFixed(2)}, ${p.lng.toFixed(2)}\u200e)`,lat:p.lat,lng:p.lng},false)});
@@ -284,7 +330,7 @@ map.on('click',e=>{const p=e.latlng.wrap();choose({name:`נקודה במפה (\u
 /* ---------- forecast for the chosen place ---------- */
 let placeCall;
 async function loadPlace(){
- placeCall?.abort();const call=placeCall=new AbortController();$('name').textContent=$('oname').textContent=place.name;$('otemp').textContent=$('oicon').textContent='';
+ placeCall?.abort();const call=placeCall=new AbortController();$('name').textContent=place.name;$('otemp').textContent='–';$('oicon').textContent='';
  try{
   const d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat.toFixed(4)}&longitude=${place.lng.toFixed(4)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`,call.signal);
   render(d);$('err').hidden=true;$('wx').hidden=false;
@@ -306,6 +352,8 @@ function render(d){
 function choose(p,move=true){place=p;store.set('place',p);pin.setLatLng([p.lat,p.lng]);if(move)map.setView([p.lat,p.lng],Math.max(7,map.getZoom()));loadPlace()}
 
 /* ---------- search and location ---------- */
+const searching=on=>{$('search').hidden=!on;$('found').hidden=true;$('q').value='';if(on)$('q').focus()};
+$('find').onclick=()=>searching(true);$('qx').onclick=()=>searching(false);
 let hits=[],typed,searchCall;
 async function find(){
  const q=$('q').value.trim();searchCall?.abort();if(q.length<2){$('found').hidden=true;return}
@@ -315,23 +363,25 @@ async function find(){
  }catch(e){if(e.name==='AbortError')return;hits=[];$('found').innerHTML=`<p>${why(e)}</p>`}
  $('found').hidden=false;
 }
-const pick=r=>{$('found').hidden=true;$('q').value='';choose({name:r.name,lat:r.latitude,lng:r.longitude})};
+const pick=r=>{searching(false);choose({name:r.name,lat:r.latitude,lng:r.longitude})};
 $('q').oninput=()=>{hits=[];clearTimeout(typed);typed=setTimeout(find,350)};
 $('search').onsubmit=async e=>{e.preventDefault();clearTimeout(typed);if(!hits.length)await find();if(hits[0])pick(hits[0])};
 $('found').onclick=e=>{const b=e.target.closest('button');if(b)pick(hits[b.dataset.i])};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('found').hidden=true});
-addEventListener('click',e=>{if(!e.target.closest('#search'))$('found').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){searching(false);menu(false);tell(false)}});
+addEventListener('click',e=>{if(!e.target.closest('#search,#find'))searching(false);if(!e.target.closest('#pick'))menu(false);if(!e.target.closest('#about,#info'))tell(false)});
+const tell=on=>{$('about').hidden=!on;$('info').setAttribute('aria-expanded',on)};$('info').onclick=()=>tell($('about').hidden);
+$('home').onclick=()=>map.setView(...HOME);
 $('here').onclick=()=>{if(!navigator.geolocation)return note('הדפדפן לא תומך באיתור מיקום. אפשר לחפש עיר.');note('מאתר מיקום…');navigator.geolocation.getCurrentPosition(p=>{note('');choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude})},()=>note('לא התקבלה גישה למיקום. אפשר לחפש עיר.'),{timeout:12000,maximumAge:3e5})};
 
 /* ---------- full screen map <-> forecast; the hash lets the phone's back button return to the map ---------- */
 const mode=()=>{const full=location.hash!=='#forecast';document.body.classList.toggle('full',full);map.invalidateSize({pan:false});
- if(full)scrollTo(0,0);else if(innerWidth<=760)$('side').scrollIntoView({block:'start'})};
-$('open').onclick=()=>{location.hash='forecast'};
+ $('side').scrollTop=0};
+$('open').onclick=$('chip').onclick=()=>{location.hash='forecast'};
 $('full').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);mode()};
 addEventListener('hashchange',mode);
 
 size();mode();face();setLayer(layer);loadRadar();loadPlace();
-let fresh=Date.now();const refresh=()=>{if(document.hidden||Date.now()-fresh<6e5)return;fresh=Date.now();loadRadar();loadPlace();wantGrid(0)};
+const refresh=()=>{if(document.hidden||Date.now()-fresh<6e5)return;fresh=Date.now();loadRadar();loadPlace();wantGrid(0)};
 setInterval(refresh,6e4);document.addEventListener('visibilitychange',refresh);
 }
 </script></body></html>
