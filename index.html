@@ -707,8 +707,8 @@ button{cursor:pointer;border:0;background:none}
 form{display:flex;gap:8px;position:relative}
 #q{flex:1;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--up);padding:0 14px}
 #q::placeholder{color:var(--soft)}
-#here{flex:none;width:46px;height:46px;border-radius:10px;background:var(--up);display:grid;place-items:center}
-#here svg{width:22px;stroke:currentColor;fill:none;stroke-width:2}
+#here,#full{flex:none;width:46px;height:46px;border-radius:10px;background:var(--up);display:grid;place-items:center}
+#here svg,#full svg{width:22px;stroke:currentColor;fill:none;stroke-width:2}
 #found{position:absolute;top:52px;right:0;left:0;z-index:1000;background:var(--up);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #0008}
 #found button{display:block;width:100%;min-height:44px;padding:8px 14px;text-align:start}
 #found button:hover,#found button:focus{background:var(--line)}
@@ -743,14 +743,22 @@ h2{font-size:17px;margin:22px 0 8px}
 #err{background:var(--up);border-radius:10px;padding:14px;margin-top:16px}#err button{background:var(--hot);color:#25110b;border-radius:8px;height:44px;padding:0 18px;margin-top:8px;display:block}
 .src{color:var(--soft);font-size:13px;margin:20px 0 0}.src a{color:inherit}
 @media(max-width:760px){html,body{height:auto}body{display:block}#stage{height:66vh;height:66svh}#side{height:auto;overflow:visible;padding-inline:16px}#hero{margin-inline:-16px;padding-inline:16px}#layers{left:14px}#layers button{flex:1;padding:0}.leaflet-top.leaflet-left{top:62px}}
-</style></head><body>
+/* full screen map: the forecast panel is hidden until its button is pressed */
+#open{position:absolute;z-index:900;top:78px;right:14px;max-width:calc(100% - 84px);min-height:48px;display:none;align-items:center;gap:8px;padding:4px 14px;background:var(--bg);border-radius:12px;box-shadow:0 3px 14px #0007;font-weight:500}
+#open svg{width:30px;height:30px;flex:none}#open b{font-size:20px;font-weight:700}#open>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#open i{font-style:normal;font-size:14px;color:var(--hot);white-space:nowrap}
+#oicon{display:contents}
+body.full{display:block;height:100%;overflow:hidden}body.full #stage{height:100vh;height:100dvh}body.full #side{display:none}body.full #open{display:flex}
+body.full .msg{top:138px}
+</style></head><body class="full">
 <main id="stage"><div id="map" dir="ltr" aria-label="מפת מזג אוויר"></div>
 <div id="layers" role="group" aria-label="שכבת מפה"></div>
+<button id="open"><span id="oname"></span><b id="otemp"></b><span id="oicon"></span><i>לתחזית</i></button>
 <div id="note" class="msg" role="status" hidden></div>
 <div id="time"><div><span id="when">טוען…</span><span id="kind"></span></div>
 <div class="row"><button id="play" aria-label="הפעלה"></button><input id="slide" type="range" min="0" max="0" value="0" aria-label="זמן במפה"></div>
 <div id="legend"><span id="l1"></span><i id="lb"></i><span id="l2"></span></div></div></main>
-<aside id="side"><form id="search" role="search"><input id="q" type="search" autocomplete="off" placeholder="חיפוש עיר" aria-label="חיפוש עיר"><button type="button" id="here" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><div id="found" hidden></div></form>
+<aside id="side"><form id="search" role="search"><input id="q" type="search" autocomplete="off" placeholder="חיפוש עיר" aria-label="חיפוש עיר"><button type="button" id="here" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button type="button" id="full" aria-label="מפה במסך מלא" title="מפה במסך מלא"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div id="found" hidden></div></form>
 <section id="hero"><div id="scene" aria-hidden="true"></div><h1 id="name"></h1><b id="temp"></b><p id="sum"></p><p id="next"></p></section><div id="err" hidden></div>
 <div id="wx" hidden><dl id="facts"></dl>
 <h2>24 השעות הקרובות</h2><div id="hours" tabindex="0" aria-label="תחזית שעתית"></div>
@@ -946,7 +954,7 @@ map.on('click',e=>{const p=e.latlng.wrap();choose({name:`נקודה במפה (\u
 /* ---------- forecast for the chosen place ---------- */
 let placeCall;
 async function loadPlace(){
- placeCall?.abort();const call=placeCall=new AbortController();$('name').textContent=place.name;
+ placeCall?.abort();const call=placeCall=new AbortController();$('name').textContent=$('oname').textContent=place.name;$('otemp').textContent=$('oicon').textContent='';
  try{
   const d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat.toFixed(4)}&longitude=${place.lng.toFixed(4)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`,call.signal);
   render(d);$('err').hidden=true;$('wx').hidden=false;
@@ -954,7 +962,7 @@ async function loadPlace(){
 }
 function render(d){
  const c=d.current,h=d.hourly,y=d.daily,[t,k]=wx(c.weather_code);
- $('temp').textContent=deg(c.temperature_2m);{const mins=x=>+x.slice(11,13)*60+ +x.slice(14,16),n=mins(c.time);
+ $('temp').textContent=$('otemp').textContent=deg(c.temperature_2m);$('oicon').innerHTML=icon(k,!c.is_day);{const mins=x=>+x.slice(11,13)*60+ +x.slice(14,16),n=mins(c.time);
   const edge=[y.sunrise[0],y.sunset[0]].some(x=>x&&Math.abs(mins(x)-n)<45);drawScene(k,edge?'dusk':c.is_day?'day':'night')}
  $('sum').textContent=`${t}, מרגיש כמו ${deg(c.apparent_temperature)}`;
  const s=Math.max(0,h.time.findIndex(x=>x.slice(0,13)===c.time.slice(0,13))),idx=Array.from({length:24},(_,i)=>s+i).filter(i=>i<h.time.length);
@@ -985,7 +993,14 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('found').hidden=true});
 addEventListener('click',e=>{if(!e.target.closest('#search'))$('found').hidden=true});
 $('here').onclick=()=>{if(!navigator.geolocation)return note('הדפדפן לא תומך באיתור מיקום. אפשר לחפש עיר.');note('מאתר מיקום…');navigator.geolocation.getCurrentPosition(p=>{note('');choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude})},()=>note('לא התקבלה גישה למיקום. אפשר לחפש עיר.'),{timeout:12000,maximumAge:3e5})};
 
-size();face();setLayer(layer);loadRadar();loadPlace();
+/* ---------- full screen map <-> forecast; the hash lets the phone's back button return to the map ---------- */
+const mode=()=>{const full=location.hash!=='#forecast';document.body.classList.toggle('full',full);map.invalidateSize({pan:false});
+ if(full)scrollTo(0,0);else if(innerWidth<=760)$('side').scrollIntoView({block:'start'})};
+$('open').onclick=()=>{location.hash='forecast'};
+$('full').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);mode()};
+addEventListener('hashchange',mode);
+
+size();mode();face();setLayer(layer);loadRadar();loadPlace();
 let fresh=Date.now();const refresh=()=>{if(document.hidden||Date.now()-fresh<6e5)return;fresh=Date.now();loadRadar();loadPlace();wantGrid(0)};
 setInterval(refresh,6e4);document.addEventListener('visibilitychange',refresh);
 }
