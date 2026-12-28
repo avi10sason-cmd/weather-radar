@@ -1,0 +1,6 @@
+{
+  "name": "weather-radar",
+  "private": true,
+  "scripts": { "build": "node src/build.js node_modules/leaflet/dist" },
+  "devDependencies": { "leaflet": "1.9.4" }
+}

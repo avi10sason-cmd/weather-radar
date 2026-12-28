@@ -1,0 +1,22 @@
+# מכ"ם מזג אוויר
+
+אפליקציית מזג אוויר בעברית בקובץ HTML אחד: מכ"ם גשם, עננים, רוח, טמפרטורה ותחזית.
+
+**האתר:** https://avi10sason-cmd.github.io/weather-radar/
+
+## בנייה
+
+    npm install
+    npm run build
+
+נוצר הקובץ `weather.html`, שנפתח ישירות בדפדפן (הוא לא נשמר ב־git).
+
+- `src/app.html`: האפליקציה
+- `src/build.js`: מאחד את האפליקציה, Leaflet ונתוני המפה לקובץ אחד
+- `src/geo.json`: גבולות, אגמים וערים, נוצר על ידי `src/geo.js` מנתוני Natural Earth
+
+נתונים: RainViewer (מכ"ם), Open-Meteo (תחזית), Natural Earth (מפה). אין צורך במפתחות.
+
+## אתר
+
+הבנייה יוצרת גם את `dist/`, אותה אפליקציה כאתר שאפשר להוסיף למסך הבית. כל דחיפה ל־`main` מפרסמת אותו ב־GitHub Pages (`.github/workflows/pages.yml`), אחרי שבוחרים בהגדרות המאגר Pages ← Source ← GitHub Actions.
