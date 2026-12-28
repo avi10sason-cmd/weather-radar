@@ -739,6 +739,11 @@ button svg .solid{fill:currentColor;stroke:none}
 #side{position:relative;height:100vh;height:100dvh;overflow-y:auto;padding:0 20px 28px}
 #full{position:absolute;top:14px;left:14px;z-index:5}
 body.full{grid-template-columns:minmax(0,1fr)}body.full #side{display:none}
+#alerts{position:fixed;inset:0;z-index:3000;background:var(--page);overflow-y:auto}
+#alerts>div{max-width:560px;margin:auto;padding:16px 20px 40px}#ax{width:46px;height:46px;border-radius:9px;background:#fff;display:grid;place-items:center;margin-inline-start:auto}
+#alerts ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}#alerts li{background:#fff;border-radius:14px;padding:16px}#alerts li p{margin:6px 0}
+#alerts li>button,#alerts li>a{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:9px;background:var(--blue);color:#fff;font-weight:500;text-align:center;text-decoration:none;line-height:48px}
+#alerts li>button.alt{background:var(--page);color:var(--ink)}#alerts li>button:disabled{opacity:.5}#alerts label{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}#alerts input{width:22px;height:22px;accent-color:var(--blue)}.in{color:var(--blue)}
 @media(max-width:760px),(max-height:680px){.zoom{display:none}}
 @media(max-width:760px){body{display:block}#side{position:fixed;inset:0;z-index:2000;background:var(--page)}}
 @media(prefers-reduced-motion:reduce){.pix{transition:none}}
@@ -793,6 +798,13 @@ h2{font-size:17px;margin:22px 0 8px}
 <div id="pick"><div id="layers" role="group" aria-label="שכבת מפה" hidden></div><button id="pill" aria-expanded="false"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
 <div id="time" dir="ltr"><button id="again" class="round" aria-label="רענון" title="רענון"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/></svg></button><button id="play" class="round" aria-label="הפעלה"></button>
 <input id="slide" type="range" min="0" max="0" value="0" aria-label="זמן במפה"><button id="prev" class="round" aria-label="הזמן הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next1" class="round" aria-label="הזמן הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></main>
+<section id="alerts" hidden aria-label="התראות גשם"><div><button id="ax" aria-label="סגירה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<h1>התראות גשם לטלפון</h1><p>הודעה כשגשם מתקרב, גם כשהאפליקציה סגורה. ההגדרה מיועדת לבעל האתר ונעשית פעם אחת.</p>
+<ol><li><b>לאיזה מקום?</b><p id="aplace"></p><button id="ahere" class="alt">להשתמש במיקום שלי עכשיו</button><label><input type="checkbox" id="aquiet" checked> בלי התראות בין 23:00 ל־7:00</label></li>
+<li><b>אישור הודעות</b><button id="ago">הפעלת התראות בטלפון הזה</button><p id="amsg" role="status"></p></li>
+<li id="asave" hidden><b>שמירה ב־GitHub</b><p>פותחים את הדף, מדביקים כל ערך בשדה שלו ולוחצים Add secret. הקוד כולל את המיקום שלך, אז לא שולחים אותו לאף אחד.</p>
+<button id="aname">העתקת השם (לשדה Name)</button><button id="acode">העתקת הקוד (לשדה Secret)</button><a href="https://github.com/avi10sason-cmd/weather-radar/settings/secrets/actions/new" target="_blank" rel="noopener">פתיחת הדף ב־GitHub</a>
+<p>כבר שמרת קוד בעבר? <a class="in" href="https://github.com/avi10sason-cmd/weather-radar/settings/secrets/actions/RAIN_ALERT" target="_blank" rel="noopener">עדכון הקוד הקיים</a>.</p></li></ol></div></section>
 <aside id="side"><button id="full" aria-label="חזרה למפה" title="חזרה למפה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <section id="hero"><div id="scene" aria-hidden="true"></div><h1 id="name"></h1><b id="temp"></b><p id="sum"></p><p id="next"></p></section><div id="err" hidden></div>
 <div id="wx" hidden><dl id="facts"></dl>
@@ -808,6 +820,8 @@ h2{font-size:17px;margin:22px 0 8px}
 </script>
 <script>// Short-range rain estimate from radar movement. Pure functions; no DOM.
 // A window is {n, d}: an n x n Uint8Array of dBZ (0 = dry) centred on the place. Windows are 10 minutes apart, oldest first.
+// RainViewer's "Universal Blue" colours, one per dBZ from 15 up (weaker echoes are told apart by transparency)
+const DBZ={};'88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff'.split(' ').forEach((h,i)=>DBZ[parseInt(h,16)]=15+i);
 const WET=12; // dBZ, about 0.2 mm per hour; weaker echoes are often noise
 const NOW_SPAN=60,NOW_STEP=5;
 
@@ -1063,8 +1077,7 @@ let last=0;const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<30)return;la
 
 /* ---------- radar frames + timeline ---------- */
 // RainViewer sends one fixed palette: one colour per dBZ step. Turn it back into mm per hour, then into our scale.
-const dbz={};const steps=(from,list)=>list.split(' ').forEach((h,i)=>dbz[parseInt(h,16)]=from+i);
-steps(15,'88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff');
+const dbz=DBZ;
 const tint=Array.from({length:61},(_,d)=>d<7?null:rainColour((10**(d/10)/200)**(1/1.6)));
 // 512px tiles, at most zoom 6 (about 1 km per pixel). RainViewer allows 100 requests a minute, so requests queue; the frame on screen goes first.
 const solved=new Set,decoded=new Map,queue=[],sent=[];let busy=0,hold=0,pumping;
@@ -1237,11 +1250,33 @@ $('home').onclick=()=>map.setView(...HOME);
 $('here').onclick=()=>{if(!navigator.geolocation)return note('הדפדפן לא תומך באיתור מיקום. אפשר לחפש עיר.');note('מאתר מיקום…');navigator.geolocation.getCurrentPosition(p=>{note('');choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude},true,13)},()=>note('לא התקבלה גישה למיקום. אפשר לחפש עיר.'),{timeout:12000,maximumAge:3e5})};
 
 /* ---------- full screen map <-> forecast; the hash lets the phone's back button return to the map ---------- */
-const mode=()=>{const full=location.hash!=='#forecast';document.body.classList.toggle('full',full);map.invalidateSize({pan:false});
+const mode=()=>{const full=location.hash!=='#forecast';$('alerts').hidden=location.hash!=='#alerts';$('aplace').textContent=place.name;document.body.classList.toggle('full',full);map.invalidateSize({pan:false});
  $('side').scrollTop=0};
 $('open').onclick=$('chip').onclick=()=>{location.hash='forecast'};
 $('full').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);mode()};
 addEventListener('hashchange',mode);
+
+/* ---------- rain alerts while the app is closed (opened with #alerts) ---------- */
+let alertCode='';const say=t=>$('amsg').textContent=t;
+$('ax').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);mode()};
+$('ahere').onclick=()=>{$('aplace').textContent='מאתר מיקום…';navigator.geolocation.getCurrentPosition(p=>{choose({name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude},true,13);$('aplace').textContent='המיקום שלי, עודכן עכשיו';$('asave').hidden=true},()=>$('aplace').textContent='לא התקבלה גישה למיקום. נשאר: '+place.name,{timeout:15000})};
+$('aquiet').onchange=()=>$('asave').hidden=true;
+$('ago').onclick=async()=>{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return say('הדפדפן הזה לא תומך בהתראות. באנדרואיד פותחים את האתר ב־Chrome. באייפון מוסיפים קודם למסך הבית ופותחים משם.');
+ $('ago').disabled=true;say('רגע…');
+ try{
+  if(await Notification.requestPermission()!=='granted')return say('ההודעות חסומות. פותחים את הגדרות האתר בדפדפן, מאשרים הודעות ומנסים שוב.');
+  const reg=await navigator.serviceWorker.ready,old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),{kty,crv,x,y,d}=await crypto.subtle.exportKey('jwk',pair.privateKey);
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:await crypto.subtle.exportKey('raw',pair.publicKey)});
+  const bytes=new TextEncoder().encode(JSON.stringify({v:1,sub:sub.toJSON(),key:{kty,crv,x,y,d},lat:+place.lat.toFixed(3),lng:+place.lng.toFixed(3),name:place.name.startsWith('נקודה במפה')?'הנקודה שבחרת':place.name,quiet:$('aquiet').checked}));
+  alertCode=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  await reg.showNotification('כך תיראה התראת גשם',{body:'נשאר רק לשמור את הקוד ב־GitHub.',icon:'icon-192.png',lang:'he',dir:'rtl',tag:'rain'}).catch(()=>{});
+  $('asave').hidden=false;say('הטלפון רשום. ממשיכים לשלב הבא.');
+ }catch(e){say('ההרשמה לא הצליחה ('+e.name+'). כדאי לפתוח את האתר ב־Chrome ולנסות שוב.')}finally{$('ago').disabled=false}
+};
+const copy=(b,text)=>navigator.clipboard.writeText(text()).then(()=>{const t=b.textContent;b.textContent='הועתק';setTimeout(()=>b.textContent=t,2000)},()=>prompt('להעתקה:',text()));
+$('aname').onclick=e=>copy(e.currentTarget,()=>'RAIN_ALERT');$('acode').onclick=e=>copy(e.currentTarget,()=>alertCode);
 
 size();mode();face();setLayer(layer);loadRadar();loadPlace();
 const refresh=()=>{if(document.hidden||Date.now()-fresh<3e5)return;fresh=Date.now();loadRadar();loadPlace();wantGrid(0)};
