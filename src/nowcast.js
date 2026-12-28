@@ -1,5 +1,7 @@
 // Short-range rain estimate from radar movement. Pure functions; no DOM.
 // A window is {n, d}: an n x n Uint8Array of dBZ (0 = dry) centred on the place. Windows are 10 minutes apart, oldest first.
+// RainViewer's "Universal Blue" colours, one per dBZ from 15 up (weaker echoes are told apart by transparency)
+const DBZ={};'88ddee 6cd1eb 51c5e8 36bae5 1baee2 00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e 005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff ff95ff ff8bff ff81ff ff77ff'.split(' ').forEach((h,i)=>DBZ[parseInt(h,16)]=15+i);
 const WET=12; // dBZ, about 0.2 mm per hour; weaker echoes are often noise
 const NOW_SPAN=60,NOW_STEP=5;
 

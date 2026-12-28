@@ -1,0 +1,34 @@
+name: Rain alerts
+on:
+  schedule:
+    - cron: '4-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rain-alerts
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            alerts
+            src/nowcast.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: rain-state-${{ github.run_id }}
+          restore-keys: rain-state-
+      - id: check
+        run: node alerts/check.mjs
+        env:
+          RAIN_ALERT: ${{ secrets.RAIN_ALERT }}
+      - if: steps.check.outputs.changed
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: rain-state-${{ github.run_id }}
