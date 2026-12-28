@@ -15,10 +15,12 @@
 - `src/build.js`: מאחד את האפליקציה, Leaflet ונתוני המפה לקובץ אחד
 - `src/geo.json`: גבולות, אגמים וערים, נוצר על ידי `src/geo.js` מנתוני Natural Earth
 
-נתונים: RainViewer (מכ"ם), Open-Meteo (תחזית), Natural Earth (מפה). אין צורך במפתחות.
+נתונים: RainViewer (מכ"ם), Open-Meteo (תחזית), Natural Earth (מפה בסיסית), OpenFreeMap / OpenStreetMap (רחובות). אין צורך במפתחות.
 
 ## אתר
 
 הבנייה יוצרת גם את `dist/`, אותה אפליקציה כאתר שאפשר להוסיף למסך הבית. כל דחיפה ל־`main` מפרסמת אותו ב־GitHub Pages דרך הענף `gh-pages` (`.github/workflows/pages.yml`).
 
 `src/nowcast.js` מעריך גשם בשעה הקרובה לפי תנועת הגשם בתמונות המכ"ם האחרונות.
+
+`src/street.js` הוא עיצוב מפת הרחובות, שנטענת רק בזום קרוב.
