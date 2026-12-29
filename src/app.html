@@ -20,7 +20,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #map{position:absolute;inset:0;background:#c9e1ee}
 #map canvas.fx{position:absolute;top:0;left:0;pointer-events:none}
 .maplibregl-canvas{position:absolute;top:0;left:0}
-.pix canvas{image-rendering:pixelated}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{background:#ffffffb0!important;color:var(--soft)!important;font-size:10px}
 .leaflet-control-attribution a{color:inherit!important}
@@ -65,7 +64,7 @@ button svg .solid{fill:currentColor;stroke:none}
 #found button:hover,#found button:focus{background:var(--page)}
 #found small{color:var(--soft)}#found p{margin:0;padding:12px 16px}
 #stage>#about{z-index:950;right:70px;top:128px;width:270px;max-width:calc(100% - 82px);border-radius:12px;padding:4px 16px;font-size:15px}#about p{margin:10px 0}#about a{color:var(--blue)}
-.pix{transition:opacity .28s linear}
+.soft{transition:opacity .3s linear}
 #soon{background:#fffffff2;border-radius:9px;box-shadow:0 2px 8px #1d3a5040;padding:7px 14px;font-size:15px;line-height:1.35;text-align:center}
 #soon.wet{background:var(--blue);color:#fff}
 #soont{display:block}#soont b{font-weight:700}
@@ -81,7 +80,7 @@ body.full{grid-template-columns:minmax(0,1fr)}body.full #side{display:none}
 #alerts li>button.alt{background:var(--page);color:var(--ink)}#alerts li>button:disabled{opacity:.5}#alerts label{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}#alerts input{width:22px;height:22px;accent-color:var(--blue)}.in{color:var(--blue)}
 @media(max-width:760px),(max-height:680px){.zoom{display:none}}
 @media(max-width:760px){body{display:block}#side{position:fixed;inset:0;z-index:2000;background:var(--page)}}
-@media(prefers-reduced-motion:reduce){.pix{transition:none}}
+@media(prefers-reduced-motion:reduce){.soft{transition:none}}
 @media(max-width:430px){#card{padding:5px 14px}#card span{font-size:14px}#card b{font-size:16px}#soon{padding:5px 10px;font-size:14px;line-height:1.3}#bars{height:16px;margin-top:3px}
  .col{gap:9px}.col button{width:44px;height:44px}#chip{height:auto}#time{gap:7px}#time .round{width:44px;height:44px}#legend{bottom:80px;line-height:14px;font-size:12px}#legend i{height:12px}#pick{bottom:80px}#pill{min-height:44px;font-size:16px;padding:0 16px}}
 @media(max-height:560px){#legend{display:none}}
@@ -239,7 +238,7 @@ function label(){
 map.on('moveend',label);label();
 
 /* ---------- street map: loaded only when zooming in; the built-in map stays underneath if it fails ---------- */
-const STREET=9,CLOSE=10;
+const STREET=9;
 map.createPane('street').style.cssText='z-index:410;pointer-events:none';
 let street=null,lib;
 const script=(own,cdn)=>new Promise((ok,no)=>{const add=(u,next)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=next;document.head.append(e)};
@@ -263,7 +262,10 @@ const pin=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'pin',iconSi
 
 /* ---------- layers: colour scales are [value, r,g,b,alpha] ---------- */
 const mm=[[.1,'1fe0f2'],[.8,'0f93ff'],[1.2,'1a10cc'],[2,'12f012'],[4,'02c60a'],[6,'0a8f12'],[9,'fdfd00'],[13,'e6bf00'],[18,'ff9100'],[24,'ff0000'],[30,'cf0008'],[40,'a80a14'],[50,'ee00ee'],[100,'9a52c8'],[200,'ffffff']].map(([v,h])=>[v,...[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))]);
-const rainColour=v=>{let c=null;for(const m of mm)if(v>=m[0])c=m;return c?[c[1],c[2],c[3],.92]:[31,224,242,0]};
+// Colours blend between the steps of the scale; the faintest rain fades out
+const rainColour=v=>{if(v<.05)return[31,224,242,0];const x=Math.log(v);let i=mm.findIndex(m=>v<m[0]);if(i<0)i=mm.length;
+ const a=mm[Math.max(0,i-1)],b=mm[Math.min(mm.length-1,i)],f=a===b?0:(x-Math.log(a[0]))/(Math.log(b[0])-Math.log(a[0])),alpha=Math.min(.92,Math.max(0,(x-Math.log(.05))/(Math.log(.6)-Math.log(.05))*.92));
+ return[1,2,3].map(k=>a[k]+(b[k]-a[k])*f).concat(alpha)};
 const layers={
  rain:{t:'מכ"ם גשם',f:'תחזית גשם',key:'precipitation',unit:'מ"מ לשעה'},
  cloud:{t:'עננים',f:'תחזית עננות',key:'cloud_cover',unit:'אחוזים',marks:[100,80,60,40,20],stops:[[0,120,140,160,0],[15,120,140,160,.08],[100,84,102,122,.8]]},
@@ -307,7 +309,7 @@ let W=0,H=0,vec=null,cols=0,parts=[],raf=0;const S=8;
 const size=()=>{W=map.getSize().x;H=map.getSize().y;for(const c of fx){c.width=W;c.height=H;c.style.width=W+'px';c.style.height=H+'px'}};
 const wipe=()=>{cancelAnimationFrame(raf);for(const c of fx)c.getContext('2d').clearRect(0,0,W,H)};
 function paint(){
- wipe();for(const c of fx)L.DomUtil.setPosition(c,map.containerPointToLayerPoint([0,0]));const f=frames[pos];if(f?.path&&near1())return paintRadar(f.path);if(!f||f.path||!grid||!W)return;
+ wipe();for(const c of fx)L.DomUtil.setPosition(c,map.containerPointToLayerPoint([0,0]));const f=frames[pos];if(f?.path)return void paintRadar(f.path);hideRadar();if(!f||!grid||!W)return;
  const l=layers[layer],i=f.i;cols=Math.ceil(W/S)+1;const rows=Math.ceil(H/S)+1,wind=layer==='wind';
  small.width=cols;small.height=rows;const c=small.getContext('2d'),im=c.createImageData(cols,rows);vec=wind?new Float32Array(cols*rows*2):null;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const p=map.containerPointToLatLng([x*S,y*S]),o=y*cols+x,n=at(l.key,i,p.lat,p.lng),k=l.stops?colour(l.stops,n):rainColour(n);
@@ -315,19 +317,35 @@ function paint(){
  c.putImageData(im,0,0);const g=field.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(small,-S/2,-S/2,cols*S,rows*S);
  if(wind){parts=Array.from({length:Math.min(1100,W*H/550|0)},born);if(still){for(let n=0;n<40;n++)blow(false)}else raf=requestAnimationFrame(tick)}
 }
-// Past zoom 10 one radar tile would be stretched over a huge element, so draw just the visible cells (about 1 km each)
-const near1=()=>map.getZoom()>CLOSE;
-const inView=path=>{const k=2**(map.getZoom()-7),b=map.getPixelBounds(),x0=Math.floor(b.min.x/k),y0=Math.floor(b.min.y/k),x1=Math.ceil(b.max.x/k),y1=Math.ceil(b.max.y/k),list=[];
- for(let ty=y0>>9;ty<=(y1-1)>>9;ty++)for(let tx=x0>>9;tx<=(x1-1)>>9;tx++)if(ty>=0&&ty<64)list.push([tx,ty]);return{k,b,x0,y0,x1,y1,list}};
+// Radar picture for the visible area. The measurements are about 1 km apart; a smooth curve (Mitchell filter) runs through them
+// instead of drawing squares. Two overlays take turns so that frames fade into each other.
+const inView=path=>{const z=map.getZoom(),tz=Math.max(0,Math.min(6,z-1)),k=2**(z-tz-1),v=map.getPixelBounds(),px=W*.12,py=H*.12,b={x:v.min.x-px,y:v.min.y-py,w:W+2*px,h:H+2*py};
+ const x0=Math.floor(b.x/k)-2,y0=Math.floor(b.y/k)-2,x1=Math.ceil((b.x+b.w)/k)+3,y1=Math.ceil((b.y+b.h)/k)+3,n=2**tz,list=[];
+ for(let ty=y0>>9;ty<=(y1-1)>>9;ty++)for(let tx=x0>>9;tx<=(x1-1)>>9;tx++)if(ty>=0&&ty<n)list.push([tz,(tx%n+n)%n,ty,tx]);return{z,k,b,x0,y0,x1,y1,list}};
+const curve=t=>{t=Math.abs(t);return t<1?(7*t*t*t-12*t*t+16/3)/6:t<2?(-7/3*t*t*t+12*t*t-20*t+32/3)/6:0};
+const taps=(n,from,step,k,o)=>{const at=new Int32Array(n),w=new Float32Array(n*4);for(let i=0;i<n;i++){const c=(from+(i+.5)*step)/k-.5,f=Math.floor(c);at[i]=f-1-o;for(let j=0;j<4;j++)w[i*4+j]=curve(c-(f-1+j))}return{at,w}};
+const SHADES=8,shade=new Uint32Array(61*SHADES+1);
+for(let i=0;i<shade.length;i++){const c=rainColour((10**(i/SHADES/10)/200)**(1/1.6)).map((v,j)=>Math.round(j<3?v:v*255*Math.min(1,Math.max(0,(i/SHADES-4)/5))));shade[i]=(c[3]<<24|c[2]<<16|c[1]<<8|c[0])>>>0}
+const sheets=[];let top=0,drawn='';
+const hideRadar=()=>{drawn='';for(const o of sheets)o.setOpacity(0)};
 async function paintRadar(path){
- const v=inView(path);
- try{const got=await Promise.all(v.list.map(([x,y])=>tile(path,6,x&63,y)));
-  if(frames[pos]?.path!==path||!near1()||map.getPixelBounds().min.distanceTo(v.b.min)>1)return;
-  const g=field.getContext('2d');g.clearRect(0,0,W,H);
-  v.list.forEach(([tx,ty],i)=>{for(let y=Math.max(v.y0,ty*512);y<Math.min(v.y1,ty*512+512);y++)for(let x=Math.max(v.x0,tx*512);x<Math.min(v.x1,tx*512+512);x++){
-   const q=tint[got[i][(y-ty*512)*512+x-tx*512]];if(!q)continue;const X=Math.round(x*v.k-v.b.min.x),Y=Math.round(y*v.k-v.b.min.y);
-   g.fillStyle=`rgb(${q[0]},${q[1]},${q[2]})`;g.fillRect(X,Y,Math.round((x+1)*v.k-v.b.min.x)-X,Math.round((y+1)*v.k-v.b.min.y)-Y)}});
- }catch{}
+ const v=inView(path),key=path+[v.z,v.b.x,v.b.y,W,H];if(key===drawn)return;
+ let got;try{got=await Promise.all(v.list.map(([z,x,y])=>tile(path,z,x,y)))}catch{return}
+ const cur=map.getPixelBounds().min;if(frames[pos]?.path!==path||map.getZoom()!==v.z||Math.abs(cur.x-W*.12-v.b.x)>1||Math.abs(cur.y-H*.12-v.b.y)>1)return;
+ // measurements under the picture
+ const gw=v.x1-v.x0,gh=v.y1-v.y0,src=new Float32Array(gw*gh);
+ v.list.forEach(([,,ty,tx],i)=>{const o=got[i],xa=Math.max(v.x0,tx*512),xb=Math.min(v.x1,tx*512+512);for(let y=Math.max(v.y0,ty*512);y<Math.min(v.y1,ty*512+512);y++){const q=(y-ty*512)*512-tx*512,d=(y-v.y0)*gw-v.x0;for(let x=xa;x<xb;x++)src[d+x]=o[q+x]}});
+ // resample across, then down
+ const step=v.k>=4?2:1,w=Math.round(v.b.w/step),h=Math.round(v.b.h/step),X=taps(w,v.b.x,v.b.w/w,v.k,v.x0),Y=taps(h,v.b.y,v.b.h/h,v.k,v.y0),mid=new Float32Array(w*gh);
+ for(let y=0;y<gh;y++)for(let x=0,o=y*w,q=y*gw;x<w;x++){const a=q+X.at[x],j=x*4;mid[o+x]=src[a]*X.w[j]+src[a+1]*X.w[j+1]+src[a+2]*X.w[j+2]+src[a+3]*X.w[j+3]}
+ const old=sheets[top],c=(sheets[top^=1]??=L.svgOverlay(document.createElement('canvas'),map.getBounds(),{pane:'radar',className:'soft',opacity:0}).addTo(map)).getElement();
+ c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),out=new Uint32Array(im.data.buffer),max=shade.length-1;
+ for(let y=0;y<h;y++){const a=Y.at[y]*w,j=y*4,p=Y.w[j],q=Y.w[j+1],r=Y.w[j+2],s=Y.w[j+3],o=y*w;
+  for(let x=0;x<w;x++){const d=(mid[a+x]*p+mid[a+w+x]*q+mid[a+2*w+x]*r+mid[a+3*w+x]*s)*SHADES;if(d>4*SHADES)out[o+x]=shade[d<max?d|0:max]}}
+ g.putImageData(im,0,0);
+ const now=sheets[top],moved=!drawn||drawn.slice(path.length)!==key.slice(path.length);drawn=key;
+ now.setBounds(L.latLngBounds(map.unproject([v.b.x,v.b.y+v.b.h],v.z),map.unproject([v.b.x+v.b.w,v.b.y],v.z)));now.bringToFront();
+ if(moved){c.style.transition='none';now.setOpacity(1);old?.setOpacity(0);c.offsetWidth;c.style.transition=''}else{now.setOpacity(1);old?.setOpacity(0)}
 }
 const born=()=>({x:Math.random()*W,y:Math.random()*H,a:Math.random()*90|0});
 function blow(fade){const g=flow.getContext('2d');if(fade){g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.93)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
@@ -338,7 +356,6 @@ let last=0;const tick=t=>{raf=requestAnimationFrame(tick);if(t-last<30)return;la
 /* ---------- radar frames + timeline ---------- */
 // RainViewer sends one fixed palette: one colour per dBZ step. Turn it back into mm per hour, then into our scale.
 const dbz=DBZ;
-const tint=Array.from({length:61},(_,d)=>d<7?null:rainColour((10**(d/10)/200)**(1/1.6)));
 // 512px tiles, at most zoom 6 (about 1 km per pixel). RainViewer allows 100 requests a minute, so requests queue; the frame on screen goes first.
 const solved=new Set,decoded=new Map,queue=[],sent=[];let busy=0,hold=0,pumping;
 function pump(){
@@ -361,18 +378,13 @@ function tile(path,z,x,y,first){
  if(!decoded.has(url)){const p=new Promise((ok,no)=>queue.push({url,path,first,ok,no}));decoded.set(url,p);p.then(()=>solved.add(url),()=>decoded.delete(url));pump()}
  return decoded.get(url);
 }
-const have=(path,x,y)=>{tile(path,6,x&63,y).catch(()=>{});return solved.has(`${host}${path}/512/6/${x&63}/${y}/2/0_0.png`)};
-const Radar=L.GridLayer.extend({createTile(c,done){
- const t=document.createElement('canvas');t.width=t.height=512;
- tile(this.options.path,c.z-1,c.x,c.y).then(o=>{const g=t.getContext('2d'),d=g.createImageData(512,512),a=d.data;
-  for(let k=0,i=0;k<o.length;k++,i+=4){const q=tint[o[k]];if(q){a[i]=q[0];a[i+1]=q[1];a[i+2]=q[2];a[i+3]=235}}
-  g.putImageData(d,0,0);done(null,t)},e=>done(e,t));return t}});
-let fresh=Date.now(),radar=[],host='',tiles={},frames=[],pos=0,playing=0;
+const have=(path,z,x,y)=>{tile(path,z,x,y).catch(()=>{});return solved.has(`${host}${path}/512/${z}/${x}/${y}/2/0_0.png`)};
+let fresh=Date.now(),radar=[],host='',frames=[],pos=0,playing=0;
 async function loadRadar(){
  try{const d=await getJSON('https://api.rainviewer.com/public/weather-maps.json');host=d.host;const all=d.radar?.past||[];radar=all;
   for(const u of decoded.keys())if(!all.some(r=>u.includes(r.path+'/'))){decoded.delete(u);solved.delete(u)}
   soon();
-  for(const p in tiles)if(!radar.some(r=>r.path===p)){tiles[p].remove();delete tiles[p]}
+ 
  }catch(e){note('המכ"ם לא זמין כרגע. מוצגת תחזית גשם.');wantGrid(0)}
  buildFrames();
 }
@@ -384,13 +396,10 @@ function buildFrames(){
  let i=frames.findIndex(f=>f.now);if(!atNow){const j=frames.findIndex(f=>f.t>=old);if(j>=0)i=j}
  $('slide').max=Math.max(0,frames.length-1);show(Math.max(0,i));
 }
-const radarLayer=path=>tiles[path]??=new Radar({path,className:'pix',tileSize:512,maxNativeZoom:7,maxZoom:CLOSE,opacity:0,pane:'radar',keepBuffer:0,updateWhenIdle:true}).addTo(map);
 const clock=t=>new Date(t*1000).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 function show(i){
  pos=i;const f=frames[i];$('slide').value=i;
- for(const p in tiles)if(p!==f?.path)tiles[p].setOpacity(0);
- if(!f){wipe();$('kind').textContent='טוען…';$('when').textContent='';return}
- if(f.path&&!near1())radarLayer(f.path).setOpacity(1);
+ if(!f){wipe();hideRadar();$('kind').textContent='טוען…';$('when').textContent='';return}
  const d=new Date(f.t*1000);$('when').textContent=d.toLocaleDateString('he-IL',{weekday:'long'})+' '+[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('/')+' '+clock(f.t);
  $('kind').textContent=f.path?(f.now?'מכ"ם גשם, מדידה אחרונה':'מכ"ם גשם'):layers[layer].f;
  $('slide').setAttribute('aria-valuetext',$('when').textContent+' '+$('kind').textContent);paint();
@@ -404,7 +413,7 @@ function setLayer(k){
 }
 const face=()=>{$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>';$('play').setAttribute('aria-label',playing?'עצירה':'הפעלה')};
 const stop=()=>{clearTimeout(playing);playing=0;face()};
-const ready=f=>!f.path||(near1()?inView(f.path).list.map(([x,y])=>have(f.path,x,y)).every(Boolean):!radarLayer(f.path).isLoading());
+const ready=f=>!f.path||inView(f.path).list.map(([z,x,y])=>have(f.path,z,x,y)).every(Boolean);
 function run(waited=0){
  const next=(pos+1)%frames.length,f=frames[next],pace=f?.path?420:layer==='wind'?1500:850;
  if(!f)return stop();
@@ -412,8 +421,6 @@ function run(waited=0){
  show(next);playing=setTimeout(run,f.now&&f.path||next===frames.length-1?1400:pace);
 }
 $('play').onclick=()=>{if(playing)return stop();if(frames.length<2)return;if(frames[pos].now&&frames[pos].path)pos=frames.length-1;for(const f of frames)ready(f);playing=setTimeout(run,60);face()};
-// While nothing plays, only the visible frame follows the map, so panning costs few requests
-map.on('movestart',()=>{if(!playing)for(const p in tiles)if(p!==frames[pos]?.path){tiles[p].remove();delete tiles[p]}});
 const step=n=>{stop();if(frames.length)show((pos+n+frames.length)%frames.length)};
 $('prev').onclick=()=>step(-1);$('next1').onclick=()=>step(1);
 $('again').onclick=()=>{stop();frames=[];grid=null;fresh=Date.now();show(0);loadRadar();loadPlace();wantGrid(0)};
